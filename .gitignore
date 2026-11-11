@@ -84,3 +84,6 @@ yarn-error.log*
 
 ### MarkDown Files ###
 *.md
+
+### Mutants folder ###
+mutants/
