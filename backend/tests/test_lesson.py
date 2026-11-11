@@ -260,35 +260,26 @@ def test_init_explicit_lesson_archive(not_started_lesson):
     assert service.lesson_archive is lesson_archive
 
 
+@pytest.mark.parametrize(
+        "next_in_hours, previuos_in_hours, duration_in_hours",
+        [
+            (2,4,2),
+            (-2,0,2)
+        ]
+)
 
-def test_previus_lesson(room_with_standard_capacity, standard_teacher):
+def test_create_adjacent_lesson(room_with_standard_capacity, standard_teacher, next_in_hours, previuos_in_hours, duration_in_hours):
 
-    lesson_1_start_time = datetime.now() + timedelta(hours=1)
-    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
-
-    lesson_2_end_time = lesson_1_end_time + timedelta(hours=2)
-
-    lesson_1 = Lesson(id=1,name="Deep Learning",start_time=lesson_1_start_time, end_time=lesson_1_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
-    lesson_2 = Lesson(id=2,name="Informatica",start_time=lesson_1_end_time, end_time=lesson_2_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
-
-    service = LessonService()
-
-    service.create(teacher=standard_teacher, lesson=lesson_1, room_id=lesson_1.room_id)
-    service.create(teacher=standard_teacher, lesson=lesson_2, room_id=lesson_2.room_id)
-
-    assert len(service.existing_lesson) == 2
-
-
-def test_next_lesson(room_with_standard_capacity, standard_teacher):
-
-    lesson_1_start_time = datetime.now() + timedelta(hours=1)
-    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
-
-    #la lezione finisce esattamente prima
-    lesson_2_end_time = lesson_1_start_time
-    lesson_2_start_time = lesson_2_end_time - timedelta(hours=2)
+    lesson_1_start_time = datetime.now()
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=duration_in_hours)
 
     lesson_1 = Lesson(id=1,name="Deep Learning",start_time=lesson_1_start_time, end_time=lesson_1_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+
+    #con next_in_hours -> lez1 finisce quando inizia lez2
+    #con previuso_in_hours -> lez1 inzia quando finisce lez2
+    lesson_2_start_time = lesson_1_start_time + timedelta(hours=next_in_hours)
+    lesson_2_end_time = lesson_1_start_time + timedelta(hours=previuos_in_hours)
+    
     lesson_2 = Lesson(id=2,name="Informatica",start_time=lesson_2_start_time, end_time=lesson_2_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
 
     service = LessonService()
@@ -296,4 +287,8 @@ def test_next_lesson(room_with_standard_capacity, standard_teacher):
     service.create(teacher=standard_teacher, lesson=lesson_1, room_id=lesson_1.room_id)
     service.create(teacher=standard_teacher, lesson=lesson_2, room_id=lesson_2.room_id)
 
+    assert lesson_1 in service.existing_lesson
+    assert lesson_2 in service.existing_lesson
+    assert service.lesson_archive.get_by_id(lesson_1.id) == lesson_1
+    assert service.lesson_archive.get_by_id(lesson_2.id) == lesson_2
     assert len(service.existing_lesson) == 2
