@@ -86,6 +86,29 @@ def test_create_time_overlap_lesson(room_with_standard_capacity,standard_teacher
 
     assert len(service.existing_lesson) == 1
 
+@pytest.mark.parametrize(
+        "duration_in_minutes",
+        [
+            (60),
+            (150),
+        ]
+        
+)
+def test_edge_case_lesson_duration(room_with_standard_capacity,standard_teacher, duration_in_minutes):
+
+    edge_start_time = datetime.now() + timedelta(days=1)
+    edge_end_time = edge_start_time + timedelta(minutes=duration_in_minutes)
+    edge_lesson = Lesson(id=1,name="Deep Learning", start_time=edge_start_time, end_time=edge_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+
+    service = LessonService()
+
+    created_lesson = service.create(teacher=standard_teacher,lesson=edge_lesson, room_id=edge_lesson.room_id)
+
+    assert created_lesson.id == edge_lesson.id
+    assert created_lesson.start_time == edge_lesson.start_time
+    assert created_lesson.end_time == edge_lesson.end_time
+    assert created_lesson.teacher_id == edge_lesson.teacher_id
+
 
 def test_create_room_overlap_lesson(standard_teacher,not_started_lesson):
 
