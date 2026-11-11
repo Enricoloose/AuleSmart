@@ -4,6 +4,7 @@ from backend.models import Room,Lesson,User,Role, Reservation
 from backend.exceptions.booking_exceptions import OverbookingError,DoubleBookingError,UnauthorizedRoleError,ExpiredLessonError,DeleteReservationError,ReservationNotFoundError
 from backend.exceptions.lesson_exceptions import OverLappingTimeLesson
 from backend.reservation import BookingService
+from backend.lesson import LessonArchive
 from common_fixture import room_with_standard_capacity, standard_student, not_started_lesson, standard_teacher
 from hypothesis import given, strategies as st
 
@@ -32,7 +33,7 @@ def test_success_booking_to_lesson(not_started_lesson):
     assert reservation_2.lesson_id == not_started_lesson.id
     assert isinstance(reservation_2.created_at,datetime)
     assert len(service.reservation) == 2
-        
+
 
 def test_booking_to_full_lesson(not_started_lesson, standard_student):
 
@@ -220,7 +221,13 @@ def test_multiple_double_booking(number_of_attemps):
     assert len(service.reservation) == 1
 
 
+def test_init_lesson_archive(not_started_lesson):
 
+    lesson_archive = LessonArchive(lessons=[not_started_lesson])
+
+    service = BookingService(lesson_archive=lesson_archive)
+
+    assert service.lesson_archive is lesson_archive
 
 
 
