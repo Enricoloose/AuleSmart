@@ -195,8 +195,24 @@ def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_cap
 @given(
         random_lesson_id = st.integers(min_value=1,max_value=3)
 )
-def test_init_lesson_archive(random_lesson_id):
+def test_remove_from_empy_lesson_archive(random_lesson_id):
 
     empty_lesson_archive = LessonArchive()
 
     empty_lesson_archive.remove(random_lesson_id)
+
+
+def test_init_lesson_archive_with_existing_lesson(not_started_lesson):
+
+    service = LessonService(existing_lesson=[not_started_lesson])
+
+    assert service.lesson_archive.get_by_id(not_started_lesson.id) == not_started_lesson
+
+
+def test_init_explicit_lesson_archive(not_started_lesson):
+
+    lesson_archive = LessonArchive(lessons=[not_started_lesson])
+    service = LessonService(lesson_archive=lesson_archive)
+
+    assert service.lesson_archive is lesson_archive
+
