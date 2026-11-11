@@ -7,21 +7,32 @@ from backend.reservation import BookingService
 from common_fixture import room_with_standard_capacity, standard_student, not_started_lesson, standard_teacher
 from hypothesis import given, strategies as st
 
+#definisco la strategia prima cosi posso mettere l'id univoco negli student generati
 
-def test_success_booking_to_lesson(not_started_lesson,room_with_standard_capacity,standard_student):
+def test_success_booking_to_lesson(not_started_lesson):
+
+    room = Room(id=1,name="Aula5",capacity=50)
 
     #la capacità dell'aula è un valore statico, dopo per calcolare la capacità rimanente controllo le iscrizioni con la capacità dell'aula
+    student_1 = User(id=1,email="mario.rossi@edu.unife.it",hashed_password="psw",name="Mario",surname="Rossi",role=Role.STUDENT)
+    student_2 = User(id=2,email="pino.vedi@edu.unife.it",hashed_password="psw",name="Pino",surname="Verdi",role=Role.STUDENT)
 
     service = BookingService()
-    
-    new_reservation = service.book(student=standard_student, lesson=not_started_lesson, room=room_with_standard_capacity)
 
-    assert new_reservation.id == 1
-    assert new_reservation.student_id == standard_student.id
-    assert new_reservation.lesson_id == not_started_lesson.id
-    assert isinstance(new_reservation.created_at,datetime)
-    
-    
+    reservation_1 = service.book(student=student_1, lesson=not_started_lesson, room=room)
+    reservation_2 = service.book(student=student_2, lesson=not_started_lesson, room=room)
+
+
+    assert reservation_1.id == 1
+    assert reservation_1.student_id == student_1.id
+    assert reservation_1.lesson_id == not_started_lesson.id
+    assert isinstance(reservation_1.created_at,datetime)
+    assert reservation_2.id == 2
+    assert reservation_2.student_id == student_2.id
+    assert reservation_2.lesson_id == not_started_lesson.id
+    assert isinstance(reservation_2.created_at,datetime)
+    assert len(service.reservation) == 2
+        
 
 def test_booking_to_full_lesson(not_started_lesson, standard_student):
 
@@ -150,8 +161,6 @@ def test_delete_non_existing_reservation(not_started_lesson,standard_student):
     with pytest.raises(ReservationNotFoundError):
         service.delete(student_id=standard_student.id, lesson=not_started_lesson)
 
-
-#definisco la strategia prima cosi posso mettere l'id univoco negli student generati
 student_strategy = st.builds(
     User,
     id=st.integers(min_value=1,max_value=500),
@@ -161,6 +170,7 @@ student_strategy = st.builds(
     surname = st.text(min_size=4, max_size=20),
     role = st.just(Role.STUDENT)
 )
+
 @given(
     random_students_list = st.lists(student_strategy,min_size=1,max_size=30,unique_by=lambda x: x.id)
 )
