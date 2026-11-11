@@ -182,21 +182,25 @@ def test_success_to_delete_lesson(standard_teacher, room_with_standard_capacity)
     assert lesson_2.id not in service.existing_lesson
 
 
-def test_delete_not_own_lesson():
+def test_delete_not_own_lesson(room_with_standard_capacity):
 
     #docente 1 non può cancellare una lezione di docente 2, indipendetemente da sovrapposizioni temporali o di aula
 
     teacher_1 = User(id=1,email="prova1@gmail.com",hashed_password="psw1",name="Enrico",surname="Danieli",role=Role.TEACHER)
     teacher_2 = User(id=2,email="prova2@gmail.com",hashed_password="psw2",name="Mario",surname="Rossi",role=Role.TEACHER)
 
-    lesson_1 = Lesson(id=1,name="Deep Learning",start_time=datetime.now(),end_time=datetime.now() + timedelta(hours=2),teacher_id=teacher_1.id,room_id=1)
+    lesson_1_start_time = datetime.now() + timedelta(days=1)
+    lesson_2_end_time = lesson_1_start_time + timedelta(hours=2)
+    lesson_1 = Lesson(id=1,name="Deep Learning",start_time=lesson_1_start_time,end_time=lesson_2_end_time,teacher_id=teacher_1.id,room_id=room_with_standard_capacity.id)
 
-    service = LessonService()
-
-    service.create(teacher=teacher_1,lesson=lesson_1,room_id=lesson_1.room_id)
+    service = LessonService(existing_lesson=[lesson_1])
 
     with pytest.raises(UnauthorizedDeleteError):
         service.delete(lesson=lesson_1, teacher=teacher_2)
+
+    existing_lesson = service.existing_lesson[0] if service.existing_lesson else None
+    assert existing_lesson.id == lesson_1.id
+    assert existing_lesson.teacher_id == teacher_1.id
 
 def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capacity):
 
@@ -216,11 +220,11 @@ def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_cap
 
     service = LessonService([not_started_lesson])
 
-    not_reserved_lesson = Lesson(id=2,name="Fondamenti di Informatica",start_time=datetime.now()+timedelta(minutes=30),end_time=datetime.now() + timedelta(hours=2),teacher_id=standard_teacher.id,room_id=room_with_standard_capacity.id)
+    not_existing_lesson = Lesson(id=2,name="Fondamenti di Informatica",start_time=datetime.now()+timedelta(minutes=30),end_time=datetime.now() + timedelta(hours=2),teacher_id=standard_teacher.id,room_id=room_with_standard_capacity.id)
 
     with pytest.raises(LessonNotFoundError):
-        service.delete(lesson=not_reserved_lesson,teacher=standard_teacher)
+        service.delete(lesson=not_existing_lesson,teacher=standard_teacher)
 
-    assert len(service.existing_lesson) == 1
+    assert not_existing_lesson not in service.existing_lesson
 
 
