@@ -14,9 +14,13 @@ def test_success_booking_to_lesson(not_started_lesson,room_with_standard_capacit
 
     service = BookingService()
     
-    service.book(student=standard_student, lesson=not_started_lesson, room=room_with_standard_capacity)
+    new_reservation = service.book(student=standard_student, lesson=not_started_lesson, room=room_with_standard_capacity)
 
-    assert len(service.reservation) > 0
+    assert new_reservation.id == 1
+    assert new_reservation.student_id == standard_student.id
+    assert new_reservation.lesson_id == not_started_lesson.id
+    assert isinstance(new_reservation.created_at,datetime)
+    
     
 
 def test_booking_to_full_lesson(not_started_lesson, standard_student):
@@ -32,6 +36,9 @@ def test_booking_to_full_lesson(not_started_lesson, standard_student):
     with pytest.raises(OverbookingError):
         service.book(student=student_2, lesson=not_started_lesson, room=room_without_capacity)
 
+    assert len(service.reservation) == 1
+    assert student_2.id not in service.reservation
+
 
 def test_double_booking_to_lesson(not_started_lesson, room_with_standard_capacity,standard_student, standard_teacher):
 
@@ -44,25 +51,38 @@ def test_double_booking_to_lesson(not_started_lesson, room_with_standard_capacit
     assert len(service.reservation) == 1
 
 
-def test_booking_to_overlapping_lesson(not_started_lesson,standard_student,room_with_standard_capacity,):
+def test_booking_to_overlapping_lesson(standard_student,standard_teacher):
     #voglio impedire che uno studente si possa iscrivere a due lezioni diverse ma che combaciano con gli orari (stessi orari ma aule diverse)
 
-    room_2 = Room(id=room_with_standard_capacity.id + 1, name="Aula3", capacity=25)
+    room_1 = Room(id=1, name="Aula5", capacity=25)
+    room_2 = Room(id=2, name="Aula3", capacity=50)
 
-    teacher_2 = User(id=standard_student.id+1, email="pino.vedi@edu.it", hashed_password="psw", name="Pino", surname="Verdi", role=Role.TEACHER)
+    teacher_1 = standard_teacher
+    teacher_2 = User(id=standard_teacher.id+1, email="pino.vedi@edu.it", hashed_password="psw", name="Pino", surname="Verdi", role=Role.TEACHER)
 
-    overlap_start_time = not_started_lesson.start_time
-    overlap_end_time = not_started_lesson.end_time
-    overlap_lesson = Lesson(id=not_started_lesson.id + 1, name="Fondamenti di informatica", start_time=overlap_start_time, end_time=overlap_end_time, teacher_id=teacher_2.id, room_id=room_2.id)
+    overlap_start_time = datetime.now() + timedelta(hours=1)
+    overlap_end_time = overlap_start_time + timedelta(hours=2)
+
+    lesson_1 = Lesson(id=1,name="Deep Learning", start_time=overlap_start_time, end_time=overlap_end_time, teacher_id=standard_teacher.id, room_id=room_1.id)
+    lesson_2 = Lesson(id=2, name="Fondamenti di informatica", start_time=overlap_start_time, end_time=overlap_end_time, teacher_id=teacher_2.id, room_id=room_2.id)
+
 
     service = BookingService()
 
     #prima prenotazione
-    service.book(student=standard_student,lesson=not_started_lesson,room=room_with_standard_capacity)
+    service.book(student=standard_student,lesson=lesson_1,room=room_1)
 
     #seconda prenotazione
     with pytest.raises(OverLappingTimeLesson):
-        service.book(student=standard_student,lesson=overlap_lesson,room=room_2)
+        service.book(student=standard_student,lesson=lesson_2,room=room_2)
+
+    first_reservation = service.reservation[0] if service.reservation else None
+    
+    assert first_reservation.id == standard_student.id
+    assert first_reservation.lesson_id == lesson_1.id
+    assert len(service.reservation) == 1
+
+
 
 def test_teacher_booking_to_lesson(not_started_lesson, room_with_standard_capacity, standard_student):
 
