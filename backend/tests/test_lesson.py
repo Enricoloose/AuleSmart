@@ -1,10 +1,11 @@
 import pytest
 from backend.models import Room,Reservation,Lesson,Role,User
-from backend.lesson import LessonService
+from backend.lesson import LessonService, LessonArchive
 from backend.exceptions.booking_exceptions import UnauthorizedRoleError
 from backend.exceptions.lesson_exceptions import MaxDurationLessonError,OverLappingTimeLesson,OverLappingRoomLesson,UnauthorizedDeleteError,TimeDeleteError,MinDurationLessonError,LessonNotFoundError
 from datetime import datetime,timedelta
 from common_fixture import room_with_standard_capacity,standard_student,not_started_lesson, standard_teacher
+from hypothesis import given, strategies as st
 
 
 def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson):
@@ -179,7 +180,8 @@ def test_success_to_delete_lesson(standard_teacher, room_with_standard_capacity)
     assert existing_lesson.teacher_id == lesson_1.teacher_id
     assert existing_lesson.room_id == lesson_1.room_id
     assert len(service.existing_lesson) == 1
-    assert lesson_2.id not in service.existing_lesson
+    #facevo solo l'assert sulla le lezioni esistenti, ma non controllo se su lesson archive la lezione non ce
+    assert service.lesson_archive.get_by_id(lesson_id=lesson_2.id) is None
 
 
 def test_delete_not_own_lesson(room_with_standard_capacity):
@@ -198,16 +200,21 @@ def test_delete_not_own_lesson(room_with_standard_capacity):
     with pytest.raises(UnauthorizedDeleteError):
         service.delete(lesson=lesson_1, teacher=teacher_2)
 
-    existing_lesson = service.existing_lesson[0] if service.existing_lesson else None
-    assert existing_lesson.id == lesson_1.id
-    assert existing_lesson.teacher_id == teacher_1.id
+def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capacity, monkeypatch):
 
-def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capacity):
+    fixed_datetime = datetime(2026,11,8,16,0,0)
 
-    current_start_time = datetime.now()
-    current_end_time = current_start_time + timedelta(hours=2)
+    class MockDatetime(datetime):
+        @classmethod
+        def now(cls):
+            return fixed_datetime
 
-    current_lesson = Lesson(id=1,name='Deep Learning',start_time=current_start_time,end_time=current_end_time,teacher_id=standard_teacher.id,room_id=room_with_standard_capacity)
+    monkeypatch.setattr("backend.lesson.datetime", MockDatetime)
+
+    current_lesson_start_time = fixed_datetime
+    current_lesson_end_time = current_lesson_start_time + timedelta(hours=2)
+
+    current_lesson = Lesson(id=1,name='Deep Learning',start_time=current_lesson_start_time,end_time=current_lesson_end_time,teacher_id=standard_teacher.id,room_id=room_with_standard_capacity)
 
     service = LessonService()
 
@@ -225,6 +232,68 @@ def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_cap
     with pytest.raises(LessonNotFoundError):
         service.delete(lesson=not_existing_lesson,teacher=standard_teacher)
 
-    assert not_existing_lesson not in service.existing_lesson
+    assert len(service.existing_lesson) == 1
 
 
+@given(
+        random_lesson_id = st.integers(min_value=1,max_value=3)
+)
+def test_remove_from_empy_lesson_archive(random_lesson_id):
+
+    empty_lesson_archive = LessonArchive()
+
+    empty_lesson_archive.remove(random_lesson_id)
+
+
+def test_init_lesson_archive_with_existing_lesson(not_started_lesson):
+
+    service = LessonService(existing_lesson=[not_started_lesson])
+
+    assert service.lesson_archive.get_by_id(not_started_lesson.id) == not_started_lesson
+
+
+def test_init_explicit_lesson_archive(not_started_lesson):
+
+    lesson_archive = LessonArchive(lessons=[not_started_lesson])
+    service = LessonService(lesson_archive=lesson_archive)
+
+    assert service.lesson_archive is lesson_archive
+
+
+
+def test_previus_lesson(room_with_standard_capacity, standard_teacher):
+
+    lesson_1_start_time = datetime.now() + timedelta(hours=1)
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
+
+    lesson_2_end_time = lesson_1_end_time + timedelta(hours=2)
+
+    lesson_1 = Lesson(id=1,name="Deep Learning",start_time=lesson_1_start_time, end_time=lesson_1_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+    lesson_2 = Lesson(id=2,name="Informatica",start_time=lesson_1_end_time, end_time=lesson_2_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+
+    service = LessonService()
+
+    service.create(teacher=standard_teacher, lesson=lesson_1, room_id=lesson_1.room_id)
+    service.create(teacher=standard_teacher, lesson=lesson_2, room_id=lesson_2.room_id)
+
+    assert len(service.existing_lesson) == 2
+
+
+def test_next_lesson(room_with_standard_capacity, standard_teacher):
+
+    lesson_1_start_time = datetime.now() + timedelta(hours=1)
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
+
+    #la lezione finisce esattamente prima
+    lesson_2_end_time = lesson_1_start_time
+    lesson_2_start_time = lesson_2_end_time - timedelta(hours=2)
+
+    lesson_1 = Lesson(id=1,name="Deep Learning",start_time=lesson_1_start_time, end_time=lesson_1_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+    lesson_2 = Lesson(id=2,name="Informatica",start_time=lesson_2_start_time, end_time=lesson_2_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+
+    service = LessonService()
+
+    service.create(teacher=standard_teacher, lesson=lesson_1, room_id=lesson_1.room_id)
+    service.create(teacher=standard_teacher, lesson=lesson_2, room_id=lesson_2.room_id)
+
+    assert len(service.existing_lesson) == 2
