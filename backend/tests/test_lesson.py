@@ -150,24 +150,36 @@ def test_create_room_overlap_lesson(standard_teacher,not_started_lesson):
     assert existing_lesson.room_id == lesson_1.room_id
     assert len(service.existing_lesson) == 1
 
-def test_success_to_delete_lesson(standard_teacher, not_started_lesson):
+def test_success_to_delete_lesson(standard_teacher, room_with_standard_capacity):
 
     #un professore ha due lezioni e ne cancella una
-    lesson_1 = not_started_lesson
+    lesson_1_start_time = datetime.now() + timedelta(days=1)
+    lesson_2_end_time = lesson_1_start_time + timedelta(hours=2)
 
-    no_overlapping_start_time = not_started_lesson.start_time + timedelta(hours=3)
-    no_overlapping_end_time = not_started_lesson.end_time + timedelta(hours=3)
+    lesson_1 = Lesson(id=1,name="Deep Learning", start_time=lesson_1_start_time, end_time=lesson_2_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
 
-    lesson_2 = Lesson(id=2,name="Fondamenti di Informatica", start_time=no_overlapping_start_time,end_time=no_overlapping_end_time,teacher_id=standard_teacher.id,room_id=not_started_lesson.room_id)
+    no_overlapping_start_time = lesson_1.end_time + timedelta(hours=1)
+    no_overlapping_end_time = no_overlapping_start_time + timedelta(hours=2)
+
+    lesson_2 = Lesson(id=2,name="Fondamenti di Informatica", start_time=no_overlapping_start_time,end_time=no_overlapping_end_time,teacher_id=standard_teacher.id,room_id=room_with_standard_capacity.id)
 
     service = LessonService()
 
-    service.create(teacher=standard_teacher,lesson=lesson_1,room_id=not_started_lesson.room_id)
+    service.create(teacher=standard_teacher,lesson=lesson_1,room_id=lesson_1.room_id)
     service.create(teacher=standard_teacher, lesson=lesson_2,room_id=lesson_2.room_id)
 
     service.delete(lesson=lesson_2, teacher=standard_teacher)
 
+    existing_lesson = service.existing_lesson[0] if service.existing_lesson else None
+
+    assert existing_lesson.id == lesson_1.id
+    assert existing_lesson.name == lesson_1.name
+    assert existing_lesson.start_time == lesson_1.start_time
+    assert existing_lesson.end_time == lesson_1.end_time
+    assert existing_lesson.teacher_id == lesson_1.teacher_id
+    assert existing_lesson.room_id == lesson_1.room_id
     assert len(service.existing_lesson) == 1
+    assert lesson_2.id not in service.existing_lesson
 
 
 def test_delete_not_own_lesson():
