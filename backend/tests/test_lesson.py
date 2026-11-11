@@ -166,12 +166,21 @@ def test_delete_not_own_lesson():
     with pytest.raises(UnauthorizedDeleteError):
         service.delete(lesson=lesson_1, teacher=teacher_2)
 
-def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capacity):
+def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capacity, monkeypatch):
 
-    current_start_time = datetime.now()
-    current_end_time = current_start_time + timedelta(hours=2)
+    fixed_datetime = datetime(2026,11,8,16,0,0)
 
-    current_lesson = Lesson(id=1,name='Deep Learning',start_time=current_start_time,end_time=current_end_time,teacher_id=standard_teacher.id,room_id=room_with_standard_capacity)
+    class MockDatetime(datetime):
+        @classmethod
+        def now(cls):
+            return fixed_datetime
+
+    monkeypatch.setattr("backend.lesson.datetime", MockDatetime)
+
+    current_lesson_start_time = fixed_datetime
+    current_lesson_end_time = current_lesson_start_time + timedelta(hours=2)
+
+    current_lesson = Lesson(id=1,name='Deep Learning',start_time=current_lesson_start_time,end_time=current_lesson_end_time,teacher_id=standard_teacher.id,room_id=room_with_standard_capacity)
 
     service = LessonService()
 
