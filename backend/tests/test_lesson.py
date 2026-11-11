@@ -225,3 +225,41 @@ def test_init_explicit_lesson_archive(not_started_lesson):
 
     assert service.lesson_archive is lesson_archive
 
+
+
+def test_previus_lesson(room_with_standard_capacity, standard_teacher):
+
+    lesson_1_start_time = datetime.now() + timedelta(hours=1)
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
+
+    lesson_2_end_time = lesson_1_end_time + timedelta(hours=2)
+
+    lesson_1 = Lesson(id=1,name="Deep Learning",start_time=lesson_1_start_time, end_time=lesson_1_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+    lesson_2 = Lesson(id=2,name="Informatica",start_time=lesson_1_end_time, end_time=lesson_2_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+
+    service = LessonService()
+
+    service.create(teacher=standard_teacher, lesson=lesson_1, room_id=lesson_1.room_id)
+    service.create(teacher=standard_teacher, lesson=lesson_2, room_id=lesson_2.room_id)
+
+    assert len(service.existing_lesson) == 2
+
+
+def test_next_lesson(room_with_standard_capacity, standard_teacher):
+
+    lesson_1_start_time = datetime.now() + timedelta(hours=1)
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
+
+    #la lezione finisce esattamente prima
+    lesson_2_end_time = lesson_1_start_time
+    lesson_2_start_time = lesson_2_end_time - timedelta(hours=2)
+
+    lesson_1 = Lesson(id=1,name="Deep Learning",start_time=lesson_1_start_time, end_time=lesson_1_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+    lesson_2 = Lesson(id=2,name="Informatica",start_time=lesson_2_start_time, end_time=lesson_2_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
+
+    service = LessonService()
+
+    service.create(teacher=standard_teacher, lesson=lesson_1, room_id=lesson_1.room_id)
+    service.create(teacher=standard_teacher, lesson=lesson_2, room_id=lesson_2.room_id)
+
+    assert len(service.existing_lesson) == 2
