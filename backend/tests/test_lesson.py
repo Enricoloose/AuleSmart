@@ -5,6 +5,7 @@ from backend.exceptions.booking_exceptions import UnauthorizedRoleError
 from backend.exceptions.lesson_exceptions import MaxDurationLessonError,OverLappingTimeLesson,OverLappingRoomLesson,UnauthorizedDeleteError,TimeDeleteError,MinDurationLessonError,LessonNotFoundError
 from datetime import datetime,timedelta
 from common_fixture import room_with_standard_capacity,standard_student,not_started_lesson, standard_teacher
+from hypothesis import given, strategies as st
 
 
 def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson):
@@ -191,4 +192,11 @@ def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_cap
     assert len(service.existing_lesson) == 1
 
 
+@given(
+        random_lesson_id = st.integers(min_value=1,max_value=3)
+)
+def test_init_lesson_archive(random_lesson_id):
 
+    empty_lesson_archive = LessonArchive()
+
+    empty_lesson_archive.remove(random_lesson_id)
