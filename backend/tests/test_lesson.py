@@ -11,8 +11,14 @@ def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,n
 
     service = LessonService()
 
-    service.create(teacher=standard_teacher, lesson=not_started_lesson, room_id=room_with_standard_capacity.id)
+    created_lesson = service.create(teacher=standard_teacher, lesson=not_started_lesson, room_id=room_with_standard_capacity.id)
 
+    assert created_lesson.id == not_started_lesson.id
+    assert created_lesson.start_time == not_started_lesson.start_time
+    assert created_lesson.end_time == not_started_lesson.end_time
+    assert created_lesson.teacher_id == not_started_lesson.teacher_id
+    assert created_lesson.room_id == not_started_lesson.room_id
+    assert created_lesson.name == not_started_lesson.name
     assert len(service.existing_lesson) == 1
 
 def test_only_teacher_create_lesson(room_with_standard_capacity,standard_student, not_started_lesson):
