@@ -25,3 +25,8 @@ build-backend = "uv_build"
 [tool.mutmut]
 paths_to_mutate=["backend/lesson.py"]
 
+# Directory where tests are located
+tests_dir = ["tests/"]
+
+# Targeted test selection for pytest
+pytest_add_cli_args_test_selection = ["tests/"]
