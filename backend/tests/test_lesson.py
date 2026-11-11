@@ -1,6 +1,6 @@
 import pytest
 from backend.models import Room,Reservation,Lesson,Role,User
-from backend.lesson import LessonService
+from backend.lesson import LessonService, LessonArchive
 from backend.exceptions.booking_exceptions import UnauthorizedRoleError
 from backend.exceptions.lesson_exceptions import MaxDurationLessonError,OverLappingTimeLesson,OverLappingRoomLesson,UnauthorizedDeleteError,TimeDeleteError,MinDurationLessonError,LessonNotFoundError
 from datetime import datetime,timedelta
@@ -145,6 +145,8 @@ def test_success_to_delete_lesson(standard_teacher, not_started_lesson):
     service.delete(lesson=lesson_2, teacher=standard_teacher)
 
     assert len(service.existing_lesson) == 1
+    #facevo solo l'assert sulla le lezioni esistenti, ma non controllo se su lesson archive la lezione non ce
+    assert service.lesson_archive.get_by_id(lesson_id=lesson_2.id) is None
 
 
 def test_delete_not_own_lesson():
@@ -187,5 +189,6 @@ def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_cap
         service.delete(lesson=not_reserved_lesson,teacher=standard_teacher)
 
     assert len(service.existing_lesson) == 1
+
 
 
