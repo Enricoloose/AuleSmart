@@ -31,3 +31,7 @@ tests_dir = ["tests/"]
 # Targeted test selection for pytest
 pytest_add_cli_args_test_selection = ["tests/"]
 
+do_not_mutate_patterns = [
+    # disable mutating exceptions
+    'raise \w+',
+]
