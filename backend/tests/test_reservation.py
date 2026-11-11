@@ -35,21 +35,27 @@ def test_success_booking_to_lesson(not_started_lesson):
     assert len(service.reservation) == 2
 
 
-def test_booking_to_full_lesson(not_started_lesson, standard_student):
+def test_booking_to_full_lesson(not_started_lesson):
 
-    room_without_capacity = Room(id=2,name="Aula3",capacity=1)
+    room_without_capacity = Room(id=1,name="Aula3",capacity=2)
+
+    student_1 = User(id=1,email="gianni.gialli@edu.unife.it",hashed_password="psw",name="Gianni",surname="Gialli",role=Role.STUDENT)
+    student_2 = User(id=2,email="pino.vedi@edu.unife.it",hashed_password="psw",name="Pino",surname="Verdi",role=Role.STUDENT)
+    student_3 = User(id=3,email="mario.rossi@edu.unife.it",hashed_password="psw",name="Mario",surname="Rossi",role=Role.STUDENT)
 
     service = BookingService()
 
-    service.book(student=standard_student,lesson=not_started_lesson,room=room_without_capacity)
-    
-    student_2 = User(id=3,email="pino.vedi@edu.unife.it",hashed_password="psw",name="Pino",surname="Verdi",role=Role.STUDENT)
+    res_1 = service.book(student=student_1, lesson=not_started_lesson, room=room_without_capacity)
+    res_2 = service.book(student=student_2, lesson=not_started_lesson, room=room_without_capacity)
+
 
     with pytest.raises(OverbookingError):
-        service.book(student=student_2, lesson=not_started_lesson, room=room_without_capacity)
+        service.book(student=student_3, lesson=not_started_lesson, room=room_without_capacity)
 
-    assert len(service.reservation) == 1
-    assert student_2.id not in service.reservation
+    assert len(service.reservation) == 2
+    assert student_1.id == res_1.student_id
+    assert student_2.id == res_2.student_id
+    assert student_3.id not in service.reservation
 
 
 def test_double_booking_to_lesson(not_started_lesson, room_with_standard_capacity,standard_student, standard_teacher):
@@ -231,6 +237,11 @@ def test_init_lesson_archive(not_started_lesson):
     service = BookingService(lesson_archive=lesson_archive)
 
     assert service.lesson_archive is lesson_archive
+
+
+
+
+    
 
 
 
