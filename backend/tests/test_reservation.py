@@ -175,12 +175,16 @@ def test_success_to_delete_reservation(standard_teacher, standard_student, room_
 
     assert len(service.reservation) == 0
 
-def test_delete_non_existing_reservation(not_started_lesson,standard_student):
+def test_delete_non_existing_reservation(not_started_lesson,standard_student, room_with_standard_capacity):
     
     service = BookingService()
 
+    service.book(student=standard_student, lesson=not_started_lesson, room=room_with_standard_capacity)
+
     with pytest.raises(ReservationNotFoundError):
-        service.delete(student_id=standard_student.id, lesson=not_started_lesson)
+        service.delete(student_id=999, lesson=not_started_lesson)
+
+    assert len(service.reservation) == 1
 
 #definisco la strategia prima cosi posso mettere l'id univoco negli student generati
 student_strategy = st.builds(
