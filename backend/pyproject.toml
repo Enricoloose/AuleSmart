@@ -13,6 +13,7 @@ dependencies = [
     "hypothesis>=6.170.12",
     "mutmut>=3.8.0",
     "pytest>=9.1.1",
+    "sqlalchemy>=2.1.9",
 ]
 
 [project.scripts]
