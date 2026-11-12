@@ -87,3 +87,6 @@ yarn-error.log*
 
 ### Mutants folder ###
 mutants/
+
+### Coverage
+.coverage
