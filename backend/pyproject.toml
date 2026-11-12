@@ -13,6 +13,7 @@ dependencies = [
     "hypothesis>=6.170.12",
     "mutmut>=3.8.0",
     "pytest>=9.1.1",
+    "sqlalchemy>=2.1.9",
 ]
 
 [project.scripts]
@@ -23,5 +24,15 @@ requires = ["uv_build>=0.12.23,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.mutmut]
-paths_to_mutate=["backend/lesson.py"]
+source_paths = ["src/backend/"]
 
+# Directory where tests are located
+tests_dir = ["tests/"]
+
+# Targeted test selection for pytest
+pytest_add_cli_args_test_selection = ["tests/"]
+
+do_not_mutate_patterns = [
+    # disable mutating exceptions
+    'raise \w+',
+]

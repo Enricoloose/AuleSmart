@@ -33,7 +33,7 @@ class BookingService:
                     raise OverLappingTimeLesson("Hai gia una lezione in questo orario")
 
 
-        new_reservation = Reservation(id = len(self.reservation)+1, student_id = student.id, lesson_id = lesson.id, created_at=datetime.now())
+        new_reservation = Reservation(id = self.next_id, student_id = student.id, lesson_id = lesson.id, created_at=datetime.now())
 
         self.reservation.append(new_reservation)
         self.lesson_archive.add(lesson)
