@@ -152,13 +152,26 @@ def test_delete_already_started_lesson(minutes_to_start_time):
         service.delete(student_id=student.id,lesson=future_lesson)
 
 
-def test_success_to_delete_reservation(not_started_lesson,standard_student, room_with_standard_capacity):
+def test_success_to_delete_reservation(standard_teacher, standard_student, room_with_standard_capacity, monkeypatch):
+
+    fixed_datetime = datetime(2026,11,14,10,0,0)
+        
+    class MockDatetime(datetime):
+        @classmethod
+        def now(cls):
+            return fixed_datetime
+
+    monkeypatch.setattr("backend.reservation.datetime", MockDatetime)
+
+    lesson_start_time = fixed_datetime + timedelta(minutes=30)
+    lesson_end_time = lesson_start_time + timedelta(hours=1)
+    lesson = Lesson(id=1,name="Deep Learning", start_time=lesson_start_time, end_time=lesson_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
 
     service = BookingService()
 
-    service.book(student=standard_student,lesson=not_started_lesson,room=room_with_standard_capacity)
+    service.book(student=standard_student,lesson=lesson,room=room_with_standard_capacity)
 
-    service.delete(standard_student.id, lesson=not_started_lesson)
+    service.delete(standard_student.id, lesson=lesson)
 
     assert len(service.reservation) == 0
 
