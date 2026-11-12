@@ -8,8 +8,6 @@ from backend.lesson import LessonArchive
 from common_fixture import room_with_standard_capacity, standard_student, not_started_lesson, standard_teacher
 from hypothesis import given, strategies as st
 
-#definisco la strategia prima cosi posso mettere l'id univoco negli student generati
-
 def test_success_booking_to_lesson(not_started_lesson):
 
     room = Room(id=1,name="Aula5",capacity=50)
@@ -171,6 +169,7 @@ def test_delete_non_existing_reservation(not_started_lesson,standard_student):
     with pytest.raises(ReservationNotFoundError):
         service.delete(student_id=standard_student.id, lesson=not_started_lesson)
 
+#definisco la strategia prima cosi posso mettere l'id univoco negli student generati
 student_strategy = st.builds(
     User,
     id=st.integers(min_value=1,max_value=500),
@@ -239,8 +238,41 @@ def test_init_lesson_archive(not_started_lesson):
     assert service.lesson_archive is lesson_archive
 
 
+@pytest.mark.parametrize(
+    "next_in_hours, previuos_in_hours",
+        [
+            (-2,0),
+            (2,4)
+        ]
+)
 
+def test_booking_to_adjacent_lesson(standard_student, room_with_standard_capacity, monkeypatch, standard_teacher, next_in_hours, previuos_in_hours):
 
+    fixed_datetime = datetime(2026,11,14,10,0,0)
+    
+    class MockDatetime(datetime):
+        @classmethod
+        def now(cls):
+            return fixed_datetime
+
+    monkeypatch.setattr("backend.reservation.datetime", MockDatetime)
+
+    lesson_1_start_time = fixed_datetime + timedelta(hours=4)
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
+    lesson_1 = Lesson(id=1,name="Deep Learning", start_time=lesson_1_start_time, end_time=lesson_1_end_time,teacher_id=standard_teacher.id,room_id=room_with_standard_capacity.id)
+
+    lesson_2_start_time = lesson_1_start_time + timedelta(hours=next_in_hours)
+    lesson_2_end_time = lesson_1_start_time + timedelta(hours=previuos_in_hours)
+    lesson_2 = Lesson(id=2,name="Informatica", start_time=lesson_2_start_time, end_time=lesson_2_end_time,teacher_id=standard_teacher.id,room_id=room_with_standard_capacity.id)
+
+    service = BookingService()
+
+    res_1 = service.book(student=standard_student, lesson=lesson_1, room=room_with_standard_capacity)
+    res_2 = service.book(student=standard_student, lesson=lesson_2, room=room_with_standard_capacity)
+
+    assert res_1 in service.reservation
+    assert res_2 in service.reservation
+    assert len(service.reservation) == 2
     
 
 
