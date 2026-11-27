@@ -13,8 +13,10 @@ dependencies = [
     "debugpy>=1.8.22",
     "hypothesis>=6.170.12",
     "mutmut>=3.8.0",
+    "pymsql>=0.0.1",
     "pymysql>=1.2.4",
     "pytest>=9.1.1",
+    "python-dotenv>=1.2.4",
     "sqlalchemy>=2.1.9",
 ]
 
