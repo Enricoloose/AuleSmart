@@ -147,3 +147,17 @@ def health_check(db: Session = Depends(get_database)):
         return {"status": "ok", "database": "connected"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Errore connessione DB: {e}")
+
+
+@app.get("/users", response_model=list[UserResponse], tags=["Users"])
+def list_users(db: Session = Depends(get_database)):
+    stmt = select(UserDB)
+    return list(db.scalars(stmt).all())
+
+
+@app.get("/users/{user_id}", response_model=UserResponse, tags=["Users"])
+def get_user(user_id: int, db: Session = Depends(get_database)):
+    user = db.get(UserDB, user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Utente non trovato")
+    return user
