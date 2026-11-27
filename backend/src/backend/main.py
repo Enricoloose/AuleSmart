@@ -139,3 +139,11 @@ def _reservation_to_domain(res_db: ReservationDB) -> Reservation:
         lesson_id=res_db.lesson_id,
         created_at=res_db.created_at,
     )
+
+@app.get("/health", tags=["Health"])
+def health_check(db: Session = Depends(get_database)):
+    try:
+        db.execute(text("SELECT 1"))
+        return {"status": "ok", "database": "connected"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Errore connessione DB: {e}")
