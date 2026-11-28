@@ -208,3 +208,89 @@ def get_lesson(lesson_id: int, db: Session = Depends(get_database)):
     return lesson
 
 
+@app.post(
+    "/lessons",
+    response_model=LessonResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Lessons"],
+)
+def create_lesson(payload: LessonCreate, db: Session = Depends(get_database)):
+    teacher_db = db.get(UserDB, payload.teacher_id)
+    if teacher_db is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Docente non trovato")
+
+    room_db = db.get(RoomDB, payload.room_id)
+    if room_db is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aula non trovata")
+
+    existing_lessons_db = db.scalars(
+        select(LessonDB).where(
+            or_(
+                LessonDB.room_id == payload.room_id,
+                LessonDB.teacher_id == payload.teacher_id,
+            )
+        )
+    ).all()
+
+    service = LessonService(existing_lesson=[_lesson_to_domain(l) for l in existing_lessons_db])
+    candidate = Lesson(
+        id=0,
+        name=payload.name,
+        start_time=_to_naive_local(payload.start_time),
+        end_time=_to_naive_local(payload.end_time),
+        teacher_id=teacher_db.id,
+        room_id=room_db.id,
+    )
+
+    try:
+        created = service.create(
+            teacher=_user_to_domain(teacher_db),
+            lesson=candidate,
+            room_id=room_db.id,
+        )
+    except UnauthorizedRoleError as e:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+    except (MinDurationLessonError, MaxDurationLessonError) as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except (OverLappingTimeLesson, OverLappingRoomLesson) as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+
+    lesson_db = LessonDB(
+        name=created.name,
+        start_time=created.start_time,
+        end_time=created.end_time,
+        teacher_id=created.teacher_id,
+        room_id=created.room_id,
+    )
+    db.add(lesson_db)
+    db.commit()
+    db.refresh(lesson_db)
+    return lesson_db
+
+
+@app.delete("/lessons/{lesson_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Lessons"])
+def delete_lesson(lesson_id: int, teacher_id: int, db: Session = Depends(get_database)):
+    teacher_db = db.get(UserDB, teacher_id)
+    if teacher_db is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Docente non trovato")
+
+    lesson_db = db.get(LessonDB, lesson_id)
+    if lesson_db is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lezione non trovata")
+
+    domain_lesson = _lesson_to_domain(lesson_db)
+    service = LessonService(existing_lesson=[domain_lesson])
+
+    try:
+        service.delete(lesson=domain_lesson, teacher=_user_to_domain(teacher_db))
+    except UnauthorizedDeleteError as e:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+    except TimeDeleteError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except LessonNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+    db.delete(lesson_db)
+    db.commit()
+
+
