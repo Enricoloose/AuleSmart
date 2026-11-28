@@ -174,3 +174,16 @@ def get_user(user_id: int, db: Session = Depends(get_database)):
     return user
 
 
+@app.get("/rooms", response_model=list[RoomResponse], tags=["Rooms"])
+def list_rooms(db: Session = Depends(get_database)):
+    return list(db.scalars(select(RoomDB)).all())
+
+
+@app.get("/rooms/{room_id}", response_model=RoomResponse, tags=["Rooms"])
+def get_room(room_id: int, db: Session = Depends(get_database)):
+    room = db.get(RoomDB, room_id)
+    if room is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aula non trovata")
+    return room
+
+
