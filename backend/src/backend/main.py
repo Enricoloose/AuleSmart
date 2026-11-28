@@ -294,3 +294,33 @@ def delete_lesson(lesson_id: int, teacher_id: int, db: Session = Depends(get_dat
     db.commit()
 
 
+@app.get("/reservations", response_model=list[ReservationResponse], tags=["Reservations"])
+def list_reservations(
+    student_id: int | None = None,
+    lesson_id: int | None = None,
+    db: Session = Depends(get_database),
+):
+    stmt = select(ReservationDB)
+    if student_id is not None:
+        stmt = stmt.where(ReservationDB.student_id == student_id)
+    if lesson_id is not None:
+        stmt = stmt.where(ReservationDB.lesson_id == lesson_id)
+    return list(db.scalars(stmt).all())
+
+
+@app.get(
+    "/reservations/{reservation_id}",
+    response_model=ReservationResponse,
+    tags=["Reservations"],
+)
+def get_reservation(reservation_id: int, db: Session = Depends(get_database)):
+    reservation = db.get(ReservationDB, reservation_id)
+    if reservation is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Prenotazione non trovata",
+        )
+    return reservation
+
+
+
