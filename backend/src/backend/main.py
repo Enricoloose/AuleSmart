@@ -186,4 +186,25 @@ def get_room(room_id: int, db: Session = Depends(get_database)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aula non trovata")
     return room
 
+@app.get("/lessons", response_model=list[LessonResponse], tags=["Lessons"])
+def list_lessons(
+    teacher_id: int | None = None,
+    room_id: int | None = None,
+    db: Session = Depends(get_database),
+):
+    stmt = select(LessonDB).order_by(LessonDB.start_time)
+    if teacher_id is not None:
+        stmt = stmt.where(LessonDB.teacher_id == teacher_id)
+    if room_id is not None:
+        stmt = stmt.where(LessonDB.room_id == room_id)
+    return list(db.scalars(stmt).all())
+
+
+@app.get("/lessons/{lesson_id}", response_model=LessonResponse, tags=["Lessons"])
+def get_lesson(lesson_id: int, db: Session = Depends(get_database)):
+    lesson = db.get(LessonDB, lesson_id)
+    if lesson is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lezione non trovata")
+    return lesson
+
 
