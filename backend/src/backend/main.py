@@ -322,5 +322,78 @@ def get_reservation(reservation_id: int, db: Session = Depends(get_database)):
         )
     return reservation
 
+@app.post(
+    "/reservations",
+    response_model=ReservationResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Reservations"],
+)
+def create_reservation(payload: ReservationCreate, db: Session = Depends(get_database)):
+    student_db = db.get(UserDB, payload.student_id)
+    if student_db is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Studente non trovato")
+
+    lesson_db = db.get(LessonDB, payload.lesson_id)
+    if lesson_db is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lezione non trovata")
+
+    room_db = db.get(RoomDB, lesson_db.room_id)
+    if room_db is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aula non trovata")
+
+    relevant_reservations_db = db.scalars(
+        select(ReservationDB).where(
+            or_(
+                ReservationDB.lesson_id == payload.lesson_id,
+                ReservationDB.student_id == payload.student_id,
+            )
+        )
+    ).all()
+
+    student_lesson_ids = {
+        r.lesson_id for r in relevant_reservations_db if r.student_id == payload.student_id
+    }
+    archived_lessons_db = (
+        db.scalars(select(LessonDB).where(LessonDB.id.in_(student_lesson_ids))).all()
+        if student_lesson_ids
+        else []
+    )
+    archive = LessonArchive([_lesson_to_domain(l) for l in archived_lessons_db])
+
+    service = BookingService(
+        reservation=[_reservation_to_domain(r) for r in relevant_reservations_db],
+        lesson_archive=archive,
+    )
+
+    try:
+        created = service.book(
+            student=_user_to_domain(student_db),
+            lesson=_lesson_to_domain(lesson_db),
+            room=_room_to_domain(room_db),
+        )
+    except UnauthorizedRoleError as e:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+    except ExpiredLessonError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except (OverbookingError, DoubleBookingError, OverLappingTimeLesson) as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+
+    reservation_db = ReservationDB(
+        student_id=created.student_id,
+        lesson_id=created.lesson_id,
+        created_at=created.created_at,
+    )
+    db.add(reservation_db)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Utente già iscritto per questa lezione",
+        )
+    db.refresh(reservation_db)
+    return reservation_db
+
 
 
