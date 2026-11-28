@@ -144,7 +144,7 @@ def _reservation_to_domain(res_db: ReservationDB) -> Reservation:
 def health_check(db: Session = Depends(get_database)):
     try:
         db.execute(text("SELECT 1"))
-        return {"status": "ok", "database": "connected"}
+        return "Server is running"
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Errore connessione DB: {e}")
 
