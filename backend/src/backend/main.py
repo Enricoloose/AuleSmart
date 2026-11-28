@@ -396,4 +396,47 @@ def create_reservation(payload: ReservationCreate, db: Session = Depends(get_dat
     return reservation_db
 
 
+@app.delete(
+    "/reservations/{reservation_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=["Reservations"],
+)
+def delete_reservation(
+    reservation_id: int,
+    student_id: int | None = None,
+    db: Session = Depends(get_database),
+):
+    reservation_db = db.get(ReservationDB, reservation_id)
+    if reservation_db is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Prenotazione non trovata",
+        )
+
+    if student_id is not None and reservation_db.student_id != student_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Non sei autorizzato a cancellare questa prenotazione",
+        )
+
+    lesson_db = db.get(LessonDB, reservation_db.lesson_id)
+    if lesson_db is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lezione non trovata")
+
+    service = BookingService(reservation=[_reservation_to_domain(reservation_db)])
+
+    try:
+        service.delete(
+            student_id=reservation_db.student_id,
+            lesson=_lesson_to_domain(lesson_db),
+        )
+    except DeleteReservationError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except ReservationNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+    db.delete(reservation_db)
+    db.commit()
+
+
 
