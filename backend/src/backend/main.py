@@ -154,6 +154,17 @@ def list_users(db: Session = Depends(get_database)):
     stmt = select(UserDB)
     return list(db.scalars(stmt).all())
 
+@app.get("/users/students", response_model=list[UserResponse], tags=["Users"])
+def list_students(db: Session = Depends(get_database)):
+    stmt = select(UserDB).where(UserDB.role == Role.STUDENT)
+    return list(db.scalars(stmt).all())
+
+
+@app.get("/users/teachers", response_model=list[UserResponse], tags=["Users"])
+def list_teachers(db: Session = Depends(get_database)):
+    stmt = select(UserDB).where(UserDB.role == Role.TEACHER)
+    return list(db.scalars(stmt).all())
+
 
 @app.get("/users/{user_id}", response_model=UserResponse, tags=["Users"])
 def get_user(user_id: int, db: Session = Depends(get_database)):
@@ -161,3 +172,5 @@ def get_user(user_id: int, db: Session = Depends(get_database)):
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Utente non trovato")
     return user
+
+
