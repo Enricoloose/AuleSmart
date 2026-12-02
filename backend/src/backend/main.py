@@ -1,14 +1,13 @@
 from datetime import datetime
-from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
 from sqlalchemy import or_, select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from backend.database_setup import get_database
 from backend.database_model import LessonDB, ReservationDB, RoomDB, UserDB
+from backend.database_setup import get_database
 from backend.exceptions.booking_exceptions import (
     DeleteReservationError,
     DoubleBookingError,
@@ -145,7 +144,7 @@ def health_check(db: Session = Depends(get_database)):
     try:
         db.execute(text("SELECT 1"))
         return "Server is running"
-    except Exception as e:
+    except SQLAlchemyError as e:
         raise HTTPException(status_code=500, detail=f"Errore connessione DB: {e}")
 
 
