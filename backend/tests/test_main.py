@@ -902,4 +902,57 @@ def test_booking_to_overlapping_time_lesson(standard_lesson2, standard_lesson, s
     assert response_2.status_code == 409
     assert response_2.json()["detail"] == 'Hai gia una lezione in questo orario'
 
+
+def test_delete_reservation(standard_reservation):
+
+    response = client.delete(f"/reservations/{standard_reservation.id}")
+
+    assert response.status_code == 204
+
+
+def test_delete_not_existing_reservation():
+
+    not_existing_reservation_id = -999
+
+    response = client.delete(f"/reservations/{not_existing_reservation_id}")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == 'Prenotazione non trovata'
+
+
+def test_student_delete_not_existing_lesson(standard_student, standard_student2, standard_lesson):
+
+    payload = {
+        "student_id": standard_student.id,
+        "lesson_id": standard_lesson.id
+    }
+
+    create_reservation = client.post("/reservations",json=payload)
+    reservation_id = create_reservation.json()["id"]
+
+    delete_reservation = client.delete(f"/reservations/{reservation_id}", params={"student_id":standard_student2.id})
+
+
+    assert create_reservation.status_code == 201
+    assert delete_reservation.status_code == 403
+    assert delete_reservation.json()["detail"] == 'Non sei autorizzato a cancellare questa prenotazione'
+
+
+
+def test_delete_booking_to_already_started_lesson(standard_reservation, standard_lesson, monkeypatch):
+
+    fixed_datetime = standard_lesson.start_time
+
+    class MockDatetime(datetime):
+        @classmethod
+        def now(cls):
+            return fixed_datetime
+
+    monkeypatch.setattr("backend.reservation.datetime", MockDatetime)
+
+    response = client.delete(f"/reservations/{standard_reservation.id}")
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Non puoi cancellare la prenotazione"
+
     
