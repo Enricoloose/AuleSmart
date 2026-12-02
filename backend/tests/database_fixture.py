@@ -26,6 +26,29 @@ def standard_student():
         db.commit()
         db.close()
 
+
+@pytest.fixture()
+def standard_student2():
+    db = TestSessionLocal()
+
+    standard_student2 = UserDB(
+        email="test2.student@edu.unife.it",
+        hashed_password="secret",
+        name="Test",
+        surname="Student",
+        role=Role.STUDENT,
+    )
+    db.add(standard_student2)
+    db.commit()
+    db.refresh(standard_student2)
+    try:
+        yield standard_student2
+    finally:
+        db.delete(standard_student2)
+        db.commit()
+        db.close()
+
+
 @pytest.fixture
 def standard_teacher():
     db = TestSessionLocal()
@@ -49,6 +72,55 @@ def standard_teacher():
 
 
 @pytest.fixture
+def standard_teacher2():
+    db = TestSessionLocal()
+
+    standard_teacher2 = UserDB(
+        email="test.teacher2@edu.unife.it",
+        hashed_password="secret",
+        name="Test",
+        surname="Teacher2",
+        role=Role.TEACHER,
+    )
+    db.add(standard_teacher2)
+    db.commit()
+    db.refresh(standard_teacher2)
+    try:
+        yield standard_teacher2
+    finally:
+        db.delete(standard_teacher2)
+        db.commit()
+        db.close()
+
+
+@pytest.fixture
+def standard_lesson2(standard_teacher2, no_capacity_room):
+    db = TestSessionLocal()
+
+    start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    end_time = start_time + timedelta(hours=2)
+
+    lesson = LessonDB(
+        name="TestLesson",
+        start_time=start_time,
+        end_time=end_time,
+        teacher_id=standard_teacher2.id,
+        room_id=no_capacity_room.id,
+    )
+    db.add(lesson)
+    db.commit()
+    db.refresh(lesson)
+    try:
+        yield lesson
+    finally:
+        existing = db.get(LessonDB, lesson.id)
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+        db.close()
+
+
+@pytest.fixture
 def standard_room():
     db = TestSessionLocal()
 
@@ -67,9 +139,48 @@ def standard_room():
         db.commit()
         db.close()
 
+
+@pytest.fixture()
+def no_capacity_room():
+    db = TestSessionLocal()
+
+    no_capacity_room = RoomDB(
+        name="Testroom2",
+        capacity=1
+    )
+
+    db.add(no_capacity_room)
+    db.commit()
+    db.refresh(no_capacity_room)
+    try:
+        yield no_capacity_room
+    finally:
+        db.delete(no_capacity_room)
+        db.commit()
+        db.close()
+
+
+@pytest.fixture
+def standard_room_2():
+    db = TestSessionLocal()
+
+    room = RoomDB(
+        name="Testroom2",
+        capacity=30,
+    )
+    db.add(room)
+    db.commit()
+    db.refresh(room)
+    try:
+        yield room
+    finally:
+        db.delete(room)
+        db.commit()
+        db.close()
+
+
 @pytest.fixture
 def standard_lesson(standard_teacher, standard_room):
-    
     db = TestSessionLocal()
 
     start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
@@ -93,6 +204,34 @@ def standard_lesson(standard_teacher, standard_room):
             db.delete(existing)
             db.commit()
         db.close()
+
+
+@pytest.fixture
+def expired_lesson(standard_teacher, standard_room):
+    db = TestSessionLocal()
+
+    expired_start_time = (datetime.now() - timedelta(days=1)).replace(microsecond=0)
+    expired_end_time = expired_start_time + timedelta(hours=2)
+
+    lesson = LessonDB(
+        name="TestLesson",
+        start_time=expired_start_time,
+        end_time=expired_end_time,
+        teacher_id=standard_teacher.id,
+        room_id=standard_room.id,
+    )
+    db.add(lesson)
+    db.commit()
+    db.refresh(lesson)
+    try:
+        yield lesson
+    finally:
+        existing = db.get(LessonDB, lesson.id)
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+        db.close()
+
 
 @pytest.fixture
 def standard_reservation(standard_student, standard_lesson):

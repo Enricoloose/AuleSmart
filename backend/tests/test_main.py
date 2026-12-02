@@ -5,6 +5,9 @@ from datetime import datetime, timedelta
 from database_fixture import *
 from database_setup import TestSessionLocal, client
 
+ROLE_STUDENT_STRING = "STUDENT"
+ROLE_TEACHER_STRING = "TEACHER"
+
 
 def test_healt_check():
 
@@ -31,7 +34,7 @@ def test_get_list_users(standard_student):
     assert len(data_response) == 1
     assert data_response[0]["id"] == standard_student.id
     assert data_response[0]["email"] == standard_student.email
-    assert data_response[0]["role"] == "STUDENT"
+    assert data_response[0]["role"] == ROLE_STUDENT_STRING
     assert "hashed_password" not in data_response[0]
 
 def test_get_list_teachers(standard_teacher):
@@ -57,7 +60,7 @@ def test_get_list_students(standard_student):
     assert len(data_response) == 1
     assert data_response[0]["id"] == standard_student.id
     assert data_response[0]["email"] == standard_student.email
-    assert data_response[0]["role"] == "STUDENT"
+    assert data_response[0]["role"] == ROLE_STUDENT_STRING
     assert "hashed_password" not in data_response[0]
 
 def test_get_user_by_id(standard_student):
@@ -69,7 +72,7 @@ def test_get_user_by_id(standard_student):
     assert response.status_code == 200
     assert data_response["id"] == standard_student.id
     assert data_response["email"] == standard_student.email
-    assert data_response["role"] == "STUDENT"
+    assert data_response["role"] == ROLE_STUDENT_STRING
     assert "hashed_password" not in data_response
 
 
@@ -242,26 +245,6 @@ def test_create_time_overlap_lesson(standard_teacher, standard_room, overlap_sta
     assert data_response_1["room_id"] == standard_room.id
     assert data_response_2["detail"] == "Sovrapposizione temporale della lezione"
 
-
-@pytest.fixture
-def standard_room_2():
-    db = TestSessionLocal()
-
-    room = RoomDB(
-        name="Testroom2",
-        capacity=30,
-    )
-    db.add(room)
-    db.commit()
-    db.refresh(room)
-    try:
-        yield room
-    finally:
-        db.delete(room)
-        db.commit()
-        db.close()
-
-
 def test_room_overlap_lesson(standard_teacher, standard_room, standard_room_2):
 
     lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
@@ -397,26 +380,6 @@ def test_delete_not_existing_lesson(standard_teacher):
     assert response.status_code == 404
     assert response.json()["detail"] == 'Lezione non trovata'
 
-@pytest.fixture
-def standard_teacher2():
-    db = TestSessionLocal()
-    
-    standard_teacher2 = UserDB(
-        email="test.teacher2@edu.unife.it",
-        hashed_password="secret",
-        name="Test",
-        surname="Teacher2",
-        role=Role.TEACHER,
-    )
-    db.add(standard_teacher2)
-    db.commit()
-    db.refresh(standard_teacher2)
-    try:
-        yield standard_teacher2
-    finally:
-        db.delete(standard_teacher2)
-        db.commit()
-        db.close()
 
 
 def test_delete_not_own_lesson(standard_teacher,standard_teacher2,standard_room):
@@ -481,24 +444,7 @@ def test_get_list_reservation():
     assert response.status_code == 200
     assert len(response.json()) == 0
 
-@pytest.fixture
-def standard_reservation(standard_student, standard_lesson):
 
-    db = TestSessionLocal()
-        
-    standard_reservation = ReservationDB(
-        student_id = standard_student.id,
-        lesson_id = standard_lesson.id
-    )
-    db.add(standard_reservation)
-    db.commit()
-    db.refresh(standard_reservation)
-    try:
-        yield standard_reservation
-    finally:
-        db.delete(standard_reservation)
-        db.commit()
-        db.close()
 
 def test_get_list_reservation_by_id(standard_reservation):
 
@@ -574,32 +520,7 @@ def test_teacher_create_reservation(standard_teacher, standard_lesson):
     assert response.status_code == 403
     assert data_response["detail"] == 'Non è possibile registrarsi per il tipo di account'
 
-@pytest.fixture
-def expired_lesson(standard_teacher, standard_room):
 
-    db = TestSessionLocal()
-    
-    expired_start_time = (datetime.now() - timedelta(days=1)).replace(microsecond=0)
-    expired_end_time = expired_start_time + timedelta(hours=2)
-
-    lesson = LessonDB(
-        name="TestLesson",
-        start_time=expired_start_time,
-        end_time=expired_end_time,
-        teacher_id=standard_teacher.id,
-        room_id=standard_room.id,
-    )
-    db.add(lesson)
-    db.commit()
-    db.refresh(lesson)
-    try:
-        yield lesson
-    finally:
-        existing = db.get(LessonDB, lesson.id)
-        if existing is not None:
-            db.delete(existing)
-            db.commit()
-        db.close()
 
 def test_booking_to_expired_lesson(expired_lesson, standard_student):
 
@@ -642,47 +563,6 @@ def test_double_booking_to_lesson(standard_student, standard_lesson):
     assert data_response_2["detail"] == 'Utente già iscritto per questa lezione'
 
 
-@pytest.fixture()
-def no_capacity_room():
-
-    db = TestSessionLocal()
-    
-    no_capacity_room = RoomDB(
-        name="Testroom2",
-        capacity=1
-    )
-
-    db.add(no_capacity_room)
-    db.commit()
-    db.refresh(no_capacity_room)
-    try:
-        yield no_capacity_room
-    finally:
-        db.delete(no_capacity_room)
-        db.commit()
-        db.close()
-
-@pytest.fixture()
-def standard_student2():
-    db = TestSessionLocal()
-
-    standard_student2 = UserDB(
-        email="test2.student@edu.unife.it",
-        hashed_password="secret",
-        name="Test",
-        surname="Student",
-        role=Role.STUDENT,
-    )
-    db.add(standard_student2)
-    db.commit()
-    db.refresh(standard_student2)
-    try:
-        yield standard_student2
-    finally:
-        db.delete(standard_student2)
-        db.commit()
-        db.close()
-
 def test_overbooking_to_lesson(no_capacity_room, standard_teacher, standard_student, standard_student2):
 
     lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
@@ -719,32 +599,6 @@ def test_overbooking_to_lesson(no_capacity_room, standard_teacher, standard_stud
     assert response_3.status_code == 409
     assert response_3.json()["detail"] == 'Posti esauriti per questa lezione'
 
-@pytest.fixture
-def standard_lesson2(standard_teacher2, no_capacity_room):
-
-    db = TestSessionLocal()
-    
-    start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
-    end_time = start_time + timedelta(hours=2)
-
-    lesson = LessonDB(
-        name="TestLesson",
-        start_time=start_time,
-        end_time=end_time,
-        teacher_id=standard_teacher2.id,
-        room_id=no_capacity_room.id,
-    )
-    db.add(lesson)
-    db.commit()
-    db.refresh(lesson)
-    try:
-        yield lesson
-    finally:
-        existing = db.get(LessonDB, lesson.id)
-        if existing is not None:
-            db.delete(existing)
-            db.commit()
-        db.close()
 
 def test_booking_to_overlapping_time_lesson(standard_lesson2, standard_lesson, standard_student):
 
