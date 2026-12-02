@@ -1,9 +1,11 @@
-from backend.database_model import UserDB, RoomDB, ReservationDB, LessonDB
-from backend.models import Role
-import pytest
 from datetime import datetime, timedelta
+
+import pytest
 from database_fixture import *
 from database_setup import TestSessionLocal, client
+
+from backend.database_model import LessonDB, ReservationDB, RoomDB, UserDB
+from backend.models import Role
 
 ROLE_STUDENT_STRING = "STUDENT"
 ROLE_TEACHER_STRING = "TEACHER"
@@ -300,7 +302,7 @@ def test_invalid_lesson_duration(standard_room, standard_teacher, duration_in_mi
     create_lesson_response = client.post("/lessons", json=payload_1)
 
     assert create_lesson_response.status_code == 400
-    assert create_lesson_response.json()["detail"] is not []
+    assert create_lesson_response.json()["detail"] != []
 
 
 
@@ -494,8 +496,7 @@ def test_create_reservation_not_existing_lesson(standard_student):
     }
     
     create_reservation_response = client.post("/reservations", json=payload)
-    data_create_reservation_response = create_reservation_response.json()
-    
+
     assert create_reservation_response.status_code == 404
     assert create_reservation_response.json()["detail"] == 'Lezione non trovata'
 
@@ -508,7 +509,6 @@ def test_teacher_create_reservation(standard_teacher, standard_lesson):
     }
 
     create_reservation_response = client.post("/reservations", json=payload)
-    data_create_reservation_response = create_reservation_response.json()
     
     assert create_reservation_response.status_code == 403
     assert create_reservation_response.json()["detail"] == 'Non è possibile registrarsi per il tipo di account'
@@ -523,7 +523,6 @@ def test_booking_to_expired_lesson(expired_lesson, standard_student):
     }
 
     create_reservation_to_full_room_response = client.post("/reservations", json=payload)
-    data_create_reservation_to_full_room_response = create_reservation_to_full_room_response.json()
 
     assert create_reservation_to_full_room_response.status_code == 400
     assert create_reservation_to_full_room_response.json()["detail"] == 'La lezione è già iniziata' 
