@@ -1,11 +1,25 @@
+from datetime import datetime, timedelta
 import pytest
-from backend.models import Room,Reservation,Lesson,Role,User
-from backend.lesson import LessonService, LessonArchive
+from common_fixture import (
+    not_started_lesson,
+    room_with_standard_capacity,
+    standard_student,
+    v,
+)
+from hypothesis import given
+from hypothesis import strategies as st
 from backend.exceptions.booking_exceptions import UnauthorizedRoleError
-from backend.exceptions.lesson_exceptions import MaxDurationLessonError,OverLappingTimeLesson,OverLappingRoomLesson,UnauthorizedDeleteError,TimeDeleteError,MinDurationLessonError,LessonNotFoundError
-from datetime import datetime,timedelta
-from common_fixture import room_with_standard_capacity,standard_student,not_started_lesson, standard_teacher
-from hypothesis import given, strategies as st
+from backend.exceptions.lesson_exceptions import (
+    LessonNotFoundError,
+    MaxDurationLessonError,
+    MinDurationLessonError,
+    OverLappingRoomLesson,
+    OverLappingTimeLesson,
+    TimeDeleteError,
+    UnauthorizedDeleteError,
+)
+from backend.lesson import LessonArchive, LessonService
+from backend.models import Lesson, Role, Room, User
 
 
 def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson):
