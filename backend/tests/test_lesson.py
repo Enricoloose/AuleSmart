@@ -1,13 +1,15 @@
 from datetime import datetime, timedelta
+
 import pytest
 from common_fixture import (
     not_started_lesson,
     room_with_standard_capacity,
     standard_student,
-    v,
+    standard_teacher,
 )
 from hypothesis import given
 from hypothesis import strategies as st
+
 from backend.exceptions.booking_exceptions import UnauthorizedRoleError
 from backend.exceptions.lesson_exceptions import (
     LessonNotFoundError,

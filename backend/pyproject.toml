@@ -48,3 +48,6 @@ do_not_mutate_patterns = [
 do_not_mutate = [
     "src/backend/database_setup.py",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["F401", "F811"]
