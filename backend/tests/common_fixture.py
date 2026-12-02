@@ -1,6 +1,9 @@
+from datetime import datetime, timedelta
+
 import pytest
-from backend.models import Room, User, Role, Lesson
-from datetime import datetime,timedelta
+
+from backend.models import Lesson, Role, Room, User
+
 
 @pytest.fixture
 def room_with_standard_capacity() -> Room:

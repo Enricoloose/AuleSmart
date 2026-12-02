@@ -1,11 +1,13 @@
 import os
-from fastapi.testclient import TestClient
 from collections.abc import Generator
-from backend.main import app
-from backend.database_setup import get_database
-from sqlalchemy.orm import sessionmaker, Session
-from sqlalchemy import create_engine
+
 from dotenv import load_dotenv
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from backend.database_setup import get_database
+from backend.main import app
 
 load_dotenv()
 

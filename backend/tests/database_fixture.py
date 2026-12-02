@@ -1,8 +1,10 @@
-import pytest
-from backend.database_model import UserDB, RoomDB, ReservationDB, LessonDB
-from backend.models import Role
 from datetime import datetime, timedelta
+
+import pytest
 from database_setup import TestSessionLocal
+
+from backend.database_model import LessonDB, ReservationDB, RoomDB, UserDB
+from backend.models import Role
 
 
 @pytest.fixture
