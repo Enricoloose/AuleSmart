@@ -11,92 +11,91 @@ ROLE_TEACHER_STRING = "TEACHER"
 
 def test_healt_check():
 
-    response = client.get("/health")
+    healt_check_response = client.get("/health")
 
-    assert response.status_code == 200
-    assert response.json() == "Server is running"
+    assert healt_check_response.status_code == 200
+    assert healt_check_response.json() == "Server is running"
 
 
 def test_get_empty_list_users():
 
-    response = client.get("/users")
+    get_empty_list_response = client.get("/users")
 
-    assert response.status_code == 200
-    assert response.json() == []
+    assert get_empty_list_response.status_code == 200
+    assert get_empty_list_response.json() == []
 
 def test_get_list_users(standard_student):
 
-    response = client.get("/users")
+    get_list_user_response = client.get("/users")
+    data_get_list_user_response = get_list_user_response.json()
 
-    data_response = response.json()
-
-    assert response.status_code == 200
-    assert len(data_response) == 1
-    assert data_response[0]["id"] == standard_student.id
-    assert data_response[0]["email"] == standard_student.email
-    assert data_response[0]["role"] == ROLE_STUDENT_STRING
-    assert "hashed_password" not in data_response[0]
+    assert get_list_user_response.status_code == 200
+    assert len(data_get_list_user_response) == 1
+    assert data_get_list_user_response[0]["id"] == standard_student.id
+    assert data_get_list_user_response[0]["email"] == standard_student.email
+    assert data_get_list_user_response[0]["role"] == ROLE_STUDENT_STRING
+    assert "hashed_password" not in data_get_list_user_response[0]
 
 def test_get_list_teachers(standard_teacher):
 
-    response = client.get("/users/teachers")
+    get_list_teacher_response = client.get("/users/teachers")
 
-    data_response = response.json()
+    data_get_list_teacher_response = get_list_teacher_response.json()
     
-    assert response.status_code == 200
-    assert len(data_response) == 1
-    assert data_response[0]["id"] == standard_teacher.id
-    assert data_response[0]["email"] == standard_teacher.email
-    assert data_response[0]["role"] == "TEACHER"
-    assert "hashed_password" not in data_response[0]
+    assert get_list_teacher_response.status_code == 200
+    assert len(data_get_list_teacher_response) == 1
+    assert data_get_list_teacher_response[0]["id"] == standard_teacher.id
+    assert data_get_list_teacher_response[0]["email"] == standard_teacher.email
+    assert data_get_list_teacher_response[0]["role"] == ROLE_TEACHER_STRING
+    assert "hashed_password" not in data_get_list_teacher_response[0]
 
 def test_get_list_students(standard_student):
 
-    response = client.get("/users/students")
+    get_list_students_response = client.get("/users/students")
 
-    data_response = response.json()
+    data_get_list_students_response = get_list_students_response.json()
     
-    assert response.status_code == 200
-    assert len(data_response) == 1
-    assert data_response[0]["id"] == standard_student.id
-    assert data_response[0]["email"] == standard_student.email
-    assert data_response[0]["role"] == ROLE_STUDENT_STRING
-    assert "hashed_password" not in data_response[0]
+    assert get_list_students_response.status_code == 200
+    assert len(data_get_list_students_response) == 1
+    assert data_get_list_students_response[0]["id"] == standard_student.id
+    assert data_get_list_students_response[0]["email"] == standard_student.email
+    assert data_get_list_students_response[0]["role"] == ROLE_STUDENT_STRING
+    assert "hashed_password" not in data_get_list_students_response[0]
 
 def test_get_user_by_id(standard_student):
 
-    response = client.get(f"/users/{standard_student.id}")
+    get_user_by_id_response = client.get(f"/users/{standard_student.id}")
 
-    data_response = response.json()
+    data_get_user_by_id_response = get_user_by_id_response.json()
     
-    assert response.status_code == 200
-    assert data_response["id"] == standard_student.id
-    assert data_response["email"] == standard_student.email
-    assert data_response["role"] == ROLE_STUDENT_STRING
-    assert "hashed_password" not in data_response
+    assert get_user_by_id_response.status_code == 200
+    assert data_get_user_by_id_response["id"] == standard_student.id
+    assert data_get_user_by_id_response["email"] == standard_student.email
+    assert data_get_user_by_id_response["role"] == ROLE_STUDENT_STRING
+    assert "hashed_password" not in data_get_user_by_id_response
 
 
 def test_get_room():
 
-    response = client.get("/rooms")
+    get_room_response = client.get("/rooms")
 
-    assert response.status_code == 200
+    assert get_room_response.status_code == 200
 
 def test_get_room_by_id(standard_room):
 
-    response = client.get(f"/rooms/{standard_room.id}")
+    get_room_by_id_response = client.get(f"/rooms/{standard_room.id}")
 
-    data_response = response.json()
+    data_get_room_by_id_response = get_room_by_id_response.json()
 
-    assert response.status_code == 200
-    assert data_response["id"] == standard_room.id
-    assert data_response["capacity"] == standard_room.capacity
+    assert get_room_by_id_response.status_code == 200
+    assert data_get_room_by_id_response["id"] == standard_room.id
+    assert data_get_room_by_id_response["capacity"] == standard_room.capacity
 
 def test_get_lesson():
 
-    response = client.get("/lessons")
+    get_lesson_response = client.get("/lessons")
 
-    assert response.status_code == 200
+    assert get_lesson_response.status_code == 200
 
 def test_success_create_lesson(standard_teacher, standard_room):
 
