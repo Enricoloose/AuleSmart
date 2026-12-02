@@ -1,12 +1,28 @@
+from datetime import datetime, timedelta
+
 import pytest
-from datetime import datetime,timedelta
-from backend.models import Room,Lesson,User,Role, Reservation
-from backend.exceptions.booking_exceptions import OverbookingError,DoubleBookingError,UnauthorizedRoleError,ExpiredLessonError,DeleteReservationError,ReservationNotFoundError
+from common_fixture import (
+    not_started_lesson,
+    room_with_standard_capacity,
+    standard_student,
+    standard_teacher,
+)
+from hypothesis import given
+from hypothesis import strategies as st
+
+from backend.exceptions.booking_exceptions import (
+    DeleteReservationError,
+    DoubleBookingError,
+    ExpiredLessonError,
+    OverbookingError,
+    ReservationNotFoundError,
+    UnauthorizedRoleError,
+)
 from backend.exceptions.lesson_exceptions import OverLappingTimeLesson
-from backend.reservation import BookingService
 from backend.lesson import LessonArchive
-from common_fixture import room_with_standard_capacity, standard_student, not_started_lesson, standard_teacher
-from hypothesis import given, strategies as st
+from backend.models import Lesson, Reservation, Role, Room, User
+from backend.reservation import BookingService
+
 
 def test_success_booking_to_lesson(not_started_lesson):
 
@@ -73,7 +89,6 @@ def test_booking_to_overlapping_lesson(standard_student,standard_teacher):
     room_1 = Room(id=1, name="Aula5", capacity=25)
     room_2 = Room(id=2, name="Aula3", capacity=50)
 
-    teacher_1 = standard_teacher
     teacher_2 = User(id=standard_teacher.id+1, email="pino.vedi@edu.it", hashed_password="psw", name="Pino", surname="Verdi", role=Role.TEACHER)
 
     overlap_start_time = datetime.now() + timedelta(hours=1)
