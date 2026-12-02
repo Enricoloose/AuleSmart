@@ -7,7 +7,7 @@ from sqlalchemy import or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.database import get_database
+from backend.database_setup import get_database
 from backend.database_model import LessonDB, ReservationDB, RoomDB, UserDB
 from backend.exceptions.booking_exceptions import (
     DeleteReservationError,
