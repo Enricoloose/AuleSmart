@@ -456,6 +456,117 @@ def test_success_delete_lesson(standard_teacher,standard_room):
     assert client.get(f"/lessons/{lesson_2_id}").status_code == 404
 
 
+def test_student_delete_lesson(standard_room,standard_student,standard_teacher):
+
+    lesson_1_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
+
+    payload = {
+        "name": "TestLesson",
+        "start_time": lesson_1_start_time.isoformat(),
+        "end_time": lesson_1_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room.id,
+    }
+
+    response_1 = client.post("/lessons",json=payload)
+    lesson_1_id = response_1.json()["id"]
+
+    student_delete_response = client.delete(f"/lessons/{lesson_1_id}", params={"teacher_id":standard_student.id})
+
+    assert response_1.status_code == 201
+    assert student_delete_response.status_code == 403
+    assert student_delete_response.json()["detail"] == 'Impossibile cancellare la lezione per il tipo account'
+
+
+def test_delete_not_existing_lesson(standard_teacher):
+
+    not_existing_lesson_id = -999
+
+    response = client.delete(f"/lessons/{not_existing_lesson_id}", params={"teacher_id":standard_teacher.id})
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == 'Lezione non trovata'
+
+@pytest.fixture
+def standard_teacher2():
+    db = TestSessionLocal()
+    
+    standard_teacher2 = UserDB(
+        email="test.teacher2@edu.unife.it",
+        hashed_password="secret",
+        name="Test",
+        surname="Teacher2",
+        role=Role.TEACHER,
+    )
+    db.add(standard_teacher2)
+    db.commit()
+    db.refresh(standard_teacher2)
+    try:
+        yield standard_teacher2
+    finally:
+        db.delete(standard_teacher2)
+        db.commit()
+        db.close()
+
+
+def test_delete_not_own_lesson(standard_teacher,standard_teacher2,standard_room):
+
+    lesson_1_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
+
+    payload = {
+        "name": "TestLesson",
+        "start_time": lesson_1_start_time.isoformat(),
+        "end_time": lesson_1_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room.id,
+    }
+
+    response_1 = client.post("/lessons",json=payload)
+    lesson_1_id = response_1.json()["id"]
+
+    teacher2_delete_lesson_1_response = client.delete(f"/lessons/{lesson_1_id}", params={"teacher_id":standard_teacher2.id})
+
+    assert response_1.status_code == 201
+    assert teacher2_delete_lesson_1_response.status_code == 403
+    assert teacher2_delete_lesson_1_response.json()["detail"] == 'Impossibile cancellare la lezione per il tipo account'
+
+
+def test_delete_started_lesson(standard_room, standard_teacher, monkeypatch):
+
+    fixed_datetime = datetime(2026,11,8,16,0,0)
+
+    class MockDatetime(datetime):
+        @classmethod
+        def now(cls):
+            return fixed_datetime
+
+    monkeypatch.setattr("backend.main.datetime", MockDatetime)
+
+    current_lesson_start_time = fixed_datetime
+    current_lesson_end_time = current_lesson_start_time + timedelta(hours=2)
+
+    payload = {
+            "name": "TestLesson",
+            "start_time": current_lesson_start_time.isoformat(),
+            "end_time": current_lesson_end_time.isoformat(),
+            "teacher_id": standard_teacher.id,
+            "room_id": standard_room.id,
+    }
+
+    response = client.post("/lessons",json=payload)
+    lesson_1_id = response.json()["id"]
+
+    delete_current_lesson_response = client.delete(f"/lessons/{lesson_1_id}", params={"teacher_id":standard_teacher.id})
+
+    assert response.status_code == 201
+    assert delete_current_lesson_response.status_code == 400
+    assert delete_current_lesson_response.json()["detail"] == 'Impossibile cancellare la lezione: la lezione è già avviata'
+
+
+
+
 
 
 
