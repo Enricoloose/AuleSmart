@@ -111,16 +111,16 @@ def test_success_create_lesson(standard_teacher, standard_room):
         "room_id": standard_room.id,
     }
 
-    response = client.post("/lessons",json=payload)
+    create_lesson_response = client.post("/lessons",json=payload)
 
-    data_response = response.json()
+    data_create_lesson_response = create_lesson_response.json()
 
-    assert response.status_code == 201
-    assert data_response["id"] is not None
-    assert data_response["start_time"] == test_lesson_start_time.isoformat()
-    assert data_response["end_time"] == test_lesson_end_time.isoformat()
-    assert data_response["teacher_id"] == standard_teacher.id
-    assert data_response["room_id"] == standard_room.id
+    assert create_lesson_response.status_code == 201
+    assert data_create_lesson_response["id"] is not None
+    assert data_create_lesson_response["start_time"] == test_lesson_start_time.isoformat()
+    assert data_create_lesson_response["end_time"] == test_lesson_end_time.isoformat()
+    assert data_create_lesson_response["teacher_id"] == standard_teacher.id
+    assert data_create_lesson_response["room_id"] == standard_room.id
 
 
 def test_not_existing_teacher_create_lesson(standard_room):
@@ -139,12 +139,12 @@ def test_not_existing_teacher_create_lesson(standard_room):
         "room_id": standard_room.id,
     }
 
-    response = client.post("/lessons",json=payload)
+    create_lesson_response = client.post("/lessons",json=payload)
 
-    data_response = response.json()
+    data_create_lesson_response = create_lesson_response.json()
 
-    assert response.status_code == 404
-    assert data_response["detail"] == 'Docente non trovato'
+    assert create_lesson_response.status_code == 404
+    assert data_create_lesson_response["detail"] == 'Docente non trovato'
 
 
 def test_student_create_lesson(standard_room, standard_student):
@@ -161,12 +161,12 @@ def test_student_create_lesson(standard_room, standard_student):
         "room_id": standard_room.id,
     }
 
-    response = client.post("/lessons",json=payload)
+    create_lesson_response = client.post("/lessons",json=payload)
 
-    data_response = response.json()
+    data_create_lesson_response = create_lesson_response.json()
 
-    assert response.status_code == 403
-    assert data_response["detail"] == 'Non è possibile creare una lezione con questo tipo di account'
+    assert create_lesson_response.status_code == 403
+    assert data_create_lesson_response["detail"] == 'Non è possibile creare una lezione con questo tipo di account'
 
 
 def test_create_lesson_not_existing_room(standard_teacher):
@@ -185,12 +185,12 @@ def test_create_lesson_not_existing_room(standard_teacher):
         "room_id": not_existing_room_id,
     }
 
-    response = client.post("/lessons",json=payload)
+    create_lesson_response = client.post("/lessons",json=payload)
 
-    data_response = response.json()
+    data_create_lesson_response = create_lesson_response.json()
 
-    assert response.status_code == 404
-    assert data_response["detail"] == 'Aula non trovata'
+    assert create_lesson_response.status_code == 404
+    assert data_create_lesson_response["detail"] == 'Aula non trovata'
 
 @pytest.mark.parametrize(
         "overlap_start_time, overlap_end_time",
@@ -218,8 +218,8 @@ def test_create_time_overlap_lesson(standard_teacher, standard_room, overlap_sta
             "room_id": standard_room.id,
         }
 
-    response_1 = client.post("/lessons",json=payload_1)
-    data_response_1 = response_1.json()
+    create_lesson_1_response = client.post("/lessons",json=payload_1)
+    data_create_lesson_1_response = create_lesson_1_response.json()
 
     overlap_lesson_start_time = (lesson_start_time + timedelta(minutes=overlap_start_time)).replace(microsecond=0)
     overlap_lesson_end_time = overlap_lesson_start_time + timedelta(minutes=overlap_end_time)
@@ -232,17 +232,17 @@ def test_create_time_overlap_lesson(standard_teacher, standard_room, overlap_sta
         "room_id": standard_room.id,
     }
 
-    response_2 = client.post("/lessons",json=payload_2)
-    data_response_2 = response_2.json()
+    create_lesson_2_response = client.post("/lessons",json=payload_2)
+    data_create_lesson_2_response = create_lesson_2_response.json()
 
-    assert response_1.status_code == 201
-    assert response_2.status_code == 409
-    assert data_response_1["id"] is not None
-    assert data_response_1["start_time"] == lesson_start_time.isoformat()
-    assert data_response_1["end_time"] == lesson_end_time.isoformat()
-    assert data_response_1["teacher_id"] == standard_teacher.id
-    assert data_response_1["room_id"] == standard_room.id
-    assert data_response_2["detail"] == "Sovrapposizione temporale della lezione"
+    assert create_lesson_1_response.status_code == 201
+    assert create_lesson_2_response.status_code == 409
+    assert data_create_lesson_1_response["id"] is not None
+    assert data_create_lesson_1_response["start_time"] == lesson_start_time.isoformat()
+    assert data_create_lesson_1_response["end_time"] == lesson_end_time.isoformat()
+    assert data_create_lesson_1_response["teacher_id"] == standard_teacher.id
+    assert data_create_lesson_1_response["room_id"] == standard_room.id
+    assert data_create_lesson_2_response["detail"] == "Sovrapposizione temporale della lezione"
 
 def test_room_overlap_lesson(standard_teacher, standard_room, standard_room_2):
 
@@ -257,8 +257,8 @@ def test_room_overlap_lesson(standard_teacher, standard_room, standard_room_2):
         "room_id": standard_room.id,
     }
 
-    response_1 = client.post("/lessons", json=payload_1)
-    data_response_1 = response_1.json()
+    create_lesson_1_response = client.post("/lessons", json=payload_1)
+    data_create_lesson_1_response = create_lesson_1_response.json()
 
     payload_2 = {
         "name": "TestLesson2",
@@ -268,17 +268,17 @@ def test_room_overlap_lesson(standard_teacher, standard_room, standard_room_2):
         "room_id": standard_room_2.id,
     }
 
-    response_2 = client.post("/lessons", json=payload_2)
-    data_response_2 = response_2.json()
+    create_lesson_2_response = client.post("/lessons", json=payload_2)
+    data_create_lesson_2_response = create_lesson_2_response.json()
 
-    assert response_1.status_code == 201
-    assert response_2.status_code == 409
-    assert data_response_1["id"] is not None
-    assert data_response_1["start_time"] == lesson_start_time.isoformat()
-    assert data_response_1["end_time"] == lesson_end_time.isoformat()
-    assert data_response_1["teacher_id"] == standard_teacher.id
-    assert data_response_1["room_id"] == standard_room.id
-    assert data_response_2["detail"] == "Il docente ha già una lezione programmata"
+    assert create_lesson_1_response.status_code == 201
+    assert create_lesson_2_response.status_code == 409
+    assert data_create_lesson_1_response["id"] is not None
+    assert data_create_lesson_1_response["start_time"] == lesson_start_time.isoformat()
+    assert data_create_lesson_1_response["end_time"] == lesson_end_time.isoformat()
+    assert data_create_lesson_1_response["teacher_id"] == standard_teacher.id
+    assert data_create_lesson_1_response["room_id"] == standard_room.id
+    assert data_create_lesson_2_response["detail"] == "Il docente ha già una lezione programmata"
 
 @pytest.mark.parametrize(
         "duration_in_minutes",
@@ -302,9 +302,9 @@ def test_invalid_lesson_duration(standard_room, standard_teacher, duration_in_mi
         "room_id": standard_room.id,
     }
 
-    response_1 = client.post("/lessons", json=payload_1)
+    create_lesson_response = client.post("/lessons", json=payload_1)
 
-    assert response_1.status_code == 400
+    assert create_lesson_response.status_code == 400
 
 
 
@@ -321,8 +321,8 @@ def test_success_delete_lesson(standard_teacher,standard_room):
         "room_id": standard_room.id,
     }
 
-    response_1 = client.post("/lessons", json=payload_1)
-    data_response_1 = response_1.json()
+    create_lesson_1_response = client.post("/lessons", json=payload_1)
+    lesson_1_id = create_lesson_1_response.json()["id"]
 
     lesson_2_start_time = lesson_1_end_time + timedelta(hours=1)
     lesson_2_end_time = lesson_2_start_time + timedelta(hours=2)
@@ -335,16 +335,17 @@ def test_success_delete_lesson(standard_teacher,standard_room):
         "room_id": standard_room.id,
     }
 
-    response_2 = client.post("/lessons",json=payload_2)
-    data_response_2 = response_2.json()
-    lesson_2_id = data_response_2["id"]
+    create_lesson_2_response = client.post("/lessons",json=payload_2)
+    data_create_lesson_2_response = create_lesson_2_response.json()
+    lesson_2_id = data_create_lesson_2_response["id"]
 
     delete_lesson_2_response = client.delete(f"/lessons/{lesson_2_id}", params={"teacher_id":standard_teacher.id})
 
-    assert response_1.status_code == 201
-    assert response_2.status_code == 201
+    assert create_lesson_1_response.status_code == 201
+    assert create_lesson_2_response.status_code == 201
     assert delete_lesson_2_response.status_code == 204
     assert client.get(f"/lessons/{lesson_2_id}").status_code == 404
+    assert client.get(f"/lessons/{lesson_1_id}").status_code == 200
 
 
 def test_student_delete_lesson(standard_room,standard_student,standard_teacher):
@@ -360,12 +361,12 @@ def test_student_delete_lesson(standard_room,standard_student,standard_teacher):
         "room_id": standard_room.id,
     }
 
-    response_1 = client.post("/lessons",json=payload)
-    lesson_1_id = response_1.json()["id"]
+    create_lesson_response = client.post("/lessons",json=payload)
+    lesson_1_id = create_lesson_response.json()["id"]
 
     student_delete_response = client.delete(f"/lessons/{lesson_1_id}", params={"teacher_id":standard_student.id})
 
-    assert response_1.status_code == 201
+    assert create_lesson_response.status_code == 201
     assert student_delete_response.status_code == 403
     assert student_delete_response.json()["detail"] == 'Impossibile cancellare la lezione per il tipo account'
 
@@ -374,10 +375,10 @@ def test_delete_not_existing_lesson(standard_teacher):
 
     not_existing_lesson_id = -999
 
-    response = client.delete(f"/lessons/{not_existing_lesson_id}", params={"teacher_id":standard_teacher.id})
+    delete_lesson_response = client.delete(f"/lessons/{not_existing_lesson_id}", params={"teacher_id":standard_teacher.id})
 
-    assert response.status_code == 404
-    assert response.json()["detail"] == 'Lezione non trovata'
+    assert delete_lesson_response.status_code == 404
+    assert delete_lesson_response.json()["detail"] == 'Lezione non trovata'
 
 
 
@@ -394,12 +395,12 @@ def test_delete_not_own_lesson(standard_teacher,standard_teacher2,standard_room)
         "room_id": standard_room.id,
     }
 
-    response_1 = client.post("/lessons",json=payload)
-    lesson_1_id = response_1.json()["id"]
+    create_lesson_1_response = client.post("/lessons",json=payload)
+    lesson_1_id = create_lesson_1_response.json()["id"]
 
     teacher2_delete_lesson_1_response = client.delete(f"/lessons/{lesson_1_id}", params={"teacher_id":standard_teacher2.id})
 
-    assert response_1.status_code == 201
+    assert create_lesson_1_response.status_code == 201
     assert teacher2_delete_lesson_1_response.status_code == 403
     assert teacher2_delete_lesson_1_response.json()["detail"] == 'Impossibile cancellare la lezione per il tipo account'
 
@@ -426,36 +427,36 @@ def test_delete_started_lesson(standard_room, standard_teacher, monkeypatch):
             "room_id": standard_room.id,
     }
 
-    response = client.post("/lessons",json=payload)
-    lesson_1_id = response.json()["id"]
+    create_current_lesson_response = client.post("/lessons",json=payload)
+    lesson_1_id = create_current_lesson_response.json()["id"]
 
     delete_current_lesson_response = client.delete(f"/lessons/{lesson_1_id}", params={"teacher_id":standard_teacher.id})
 
-    assert response.status_code == 201
+    assert create_current_lesson_response.status_code == 201
     assert delete_current_lesson_response.status_code == 400
     assert delete_current_lesson_response.json()["detail"] == 'Impossibile cancellare la lezione: la lezione è già avviata'
 
 
 def test_get_list_reservation():
 
-    response = client.get("/reservations")
+    get_list_reservation_response = client.get("/reservations")
 
-    assert response.status_code == 200
-    assert len(response.json()) == 0
+    assert get_list_reservation_response.status_code == 200
+    assert len(get_list_reservation_response.json()) == 0
 
 
 
 def test_get_list_reservation_by_id(standard_reservation):
 
-    response = client.get(f"/reservations/{standard_reservation.id}")
+    get_list_reservation_by_id_response = client.get(f"/reservations/{standard_reservation.id}")
 
-    data_response = response.json()
+    data_get_list_reservation_by_id_response = get_list_reservation_by_id_response.json()
 
-    assert response.status_code == 200
-    assert data_response["id"] == standard_reservation.id
-    assert data_response["student_id"] == standard_reservation.student_id
-    assert data_response["lesson_id"] == standard_reservation.lesson_id
-    assert data_response["created_at"] is not None
+    assert get_list_reservation_by_id_response.status_code == 200
+    assert data_get_list_reservation_by_id_response["id"] == standard_reservation.id
+    assert data_get_list_reservation_by_id_response["student_id"] == standard_reservation.student_id
+    assert data_get_list_reservation_by_id_response["lesson_id"] == standard_reservation.lesson_id
+    assert data_get_list_reservation_by_id_response["created_at"] is not None
 
 
 def test_create_reservation(standard_student, standard_lesson):
@@ -465,13 +466,13 @@ def test_create_reservation(standard_student, standard_lesson):
         "lesson_id": standard_lesson.id,
     }
 
-    response = client.post("/reservations", json=payload)
-    data_response = response.json()
+    create_reservation_response = client.post("/reservations", json=payload)
+    data_create_reservation_response = create_reservation_response.json()
 
-    assert response.status_code == 201
-    assert data_response["id"] is not None
-    assert data_response["student_id"] == standard_student.id
-    assert data_response["lesson_id"] == standard_lesson.id
+    assert create_reservation_response.status_code == 201
+    assert data_create_reservation_response["id"] is not None
+    assert data_create_reservation_response["student_id"] == standard_student.id
+    assert data_create_reservation_response["lesson_id"] == standard_lesson.id
 
 
 def test_create_reservation_not_existing_student(standard_lesson):
@@ -483,11 +484,11 @@ def test_create_reservation_not_existing_student(standard_lesson):
         "lesson_id": standard_lesson.id,
     }
 
-    response = client.post("/reservations", json=payload)
-    data_response = response.json()
+    create_reservation_response = client.post("/reservations", json=payload)
+    data_create_reservation_response = create_reservation_response.json()
     
-    assert response.status_code == 404
-    assert data_response["detail"] == 'Studente non trovato'
+    assert create_reservation_response.status_code == 404
+    assert data_create_reservation_response["detail"] == 'Studente non trovato'
 
 
 def test_create_reservation_not_existing_lesson(standard_student):
@@ -499,11 +500,11 @@ def test_create_reservation_not_existing_lesson(standard_student):
         "lesson_id": not_existing_lesson_id,
     }
     
-    response = client.post("/reservations", json=payload)
-    data_response = response.json()
+    create_reservation_response = client.post("/reservations", json=payload)
+    data_create_reservation_response = create_reservation_response.json()
     
-    assert response.status_code == 404
-    assert data_response["detail"] == 'Lezione non trovata'
+    assert create_reservation_response.status_code == 404
+    assert data_create_reservation_response["detail"] == 'Lezione non trovata'
 
 
 def test_teacher_create_reservation(standard_teacher, standard_lesson):
@@ -513,11 +514,11 @@ def test_teacher_create_reservation(standard_teacher, standard_lesson):
         "lesson_id": standard_lesson.id,
     }
 
-    response = client.post("/reservations", json=payload)
-    data_response = response.json()
+    create_reservation_response = client.post("/reservations", json=payload)
+    data_create_reservation_response = create_reservation_response.json()
     
-    assert response.status_code == 403
-    assert data_response["detail"] == 'Non è possibile registrarsi per il tipo di account'
+    assert create_reservation_response.status_code == 403
+    assert data_create_reservation_response["detail"] == 'Non è possibile registrarsi per il tipo di account'
 
 
 
@@ -528,11 +529,11 @@ def test_booking_to_expired_lesson(expired_lesson, standard_student):
         "lesson_id": expired_lesson.id,
     }
 
-    response = client.post("/reservations", json=payload)
-    data_response = response.json()
+    create_reservation_to_full_room_response = client.post("/reservations", json=payload)
+    data_create_reservation_to_full_room_response = create_reservation_to_full_room_response.json()
 
-    assert response.status_code == 400
-    assert data_response["detail"] == 'La lezione è già iniziata' 
+    assert create_reservation_to_full_room_response.status_code == 400
+    assert data_create_reservation_to_full_room_response["detail"] == 'La lezione è già iniziata' 
 
 
 
@@ -543,23 +544,22 @@ def test_double_booking_to_lesson(standard_student, standard_lesson):
         "lesson_id": standard_lesson.id
     }
     
-    response_1 = client.post("/reservations", json=payload_1)
-    data_response_1 = response_1.json()
+    create_reservation_1_response = client.post("/reservations", json=payload_1)
+    data_create_reservation_1_response = create_reservation_1_response.json()
 
     payload_2 = {
         "student_id": standard_student.id,
         "lesson_id": standard_lesson.id
     }
 
-    response_2 = client.post("/reservations", json=payload_2)
-    data_response_2 = response_2.json()
+    create_reservation_2_response = client.post("/reservations", json=payload_2)
 
-    assert response_1.status_code == 201
-    assert data_response_1["id"] is not None
-    assert data_response_1["student_id"] == standard_student.id
-    assert data_response_1["lesson_id"] == standard_lesson.id
-    assert response_2.status_code == 409
-    assert data_response_2["detail"] == 'Utente già iscritto per questa lezione'
+    assert create_reservation_1_response.status_code == 201
+    assert data_create_reservation_1_response["id"] is not None
+    assert data_create_reservation_1_response["student_id"] == standard_student.id
+    assert data_create_reservation_1_response["lesson_id"] == standard_lesson.id
+    assert create_reservation_2_response.status_code == 409
+    assert create_reservation_2_response.json()["detail"] == 'Utente già iscritto per questa lezione'
 
 
 def test_overbooking_to_lesson(no_capacity_room, standard_teacher, standard_student, standard_student2):
@@ -584,19 +584,19 @@ def test_overbooking_to_lesson(no_capacity_room, standard_teacher, standard_stud
         "lesson_id": overbooking_lesson_id
     }
 
-    response_2 = client.post("/reservations", json=payload_2)
+    create_reservation_1_response = client.post("/reservations", json=payload_2)
 
     payload_3 = {
         "student_id": standard_student2.id,
         "lesson_id": overbooking_lesson_id
     }
     
-    response_3 = client.post("/reservations", json=payload_2)
+    create_overbooking_reservation_response = client.post("/reservations", json=payload_3)
 
     assert create_lesson_response.status_code == 201
-    assert response_2.status_code == 201
-    assert response_3.status_code == 409
-    assert response_3.json()["detail"] == 'Posti esauriti per questa lezione'
+    assert create_reservation_1_response.status_code == 201
+    assert create_overbooking_reservation_response.status_code == 409
+    assert create_overbooking_reservation_response.json()["detail"] == 'Posti esauriti per questa lezione'
 
 
 def test_booking_to_overlapping_time_lesson(standard_lesson2, standard_lesson, standard_student):
@@ -606,35 +606,35 @@ def test_booking_to_overlapping_time_lesson(standard_lesson2, standard_lesson, s
         "lesson_id": standard_lesson.id
     }
 
-    response_1 = client.post("/reservations", json=payload_1)
+    create_reservation_1_response = client.post("/reservations", json=payload_1)
 
     payload_2 = {
         "student_id": standard_student.id,
         "lesson_id": standard_lesson2.id
     }
 
-    response_2 = client.post("/reservations", json=payload_2)
+    create_time_overlapping_reservation_response = client.post("/reservations", json=payload_2)
 
-    assert response_1.status_code == 201
-    assert response_2.status_code == 409
-    assert response_2.json()["detail"] == 'Hai gia una lezione in questo orario'
+    assert create_reservation_1_response.status_code == 201
+    assert create_time_overlapping_reservation_response.status_code == 409
+    assert create_time_overlapping_reservation_response.json()["detail"] == 'Hai gia una lezione in questo orario'
 
 
 def test_delete_reservation(standard_reservation):
 
-    response = client.delete(f"/reservations/{standard_reservation.id}")
+    delete_reservation_response = client.delete(f"/reservations/{standard_reservation.id}")
 
-    assert response.status_code == 204
+    assert delete_reservation_response.status_code == 204
 
 
 def test_delete_not_existing_reservation():
 
     not_existing_reservation_id = -999
 
-    response = client.delete(f"/reservations/{not_existing_reservation_id}")
+    delete_reservation_response = client.delete(f"/reservations/{not_existing_reservation_id}")
 
-    assert response.status_code == 404
-    assert response.json()["detail"] == 'Prenotazione non trovata'
+    assert delete_reservation_response.status_code == 404
+    assert delete_reservation_response.json()["detail"] == 'Prenotazione non trovata'
 
 
 def test_student_delete_not_existing_lesson(standard_student, standard_student2, standard_lesson):
@@ -644,15 +644,15 @@ def test_student_delete_not_existing_lesson(standard_student, standard_student2,
         "lesson_id": standard_lesson.id
     }
 
-    create_reservation = client.post("/reservations",json=payload)
-    reservation_id = create_reservation.json()["id"]
+    create_reservation_response = client.post("/reservations",json=payload)
+    reservation_id = create_reservation_response.json()["id"]
 
-    delete_reservation = client.delete(f"/reservations/{reservation_id}", params={"student_id":standard_student2.id})
+    delete__student2_reservation_student1_response = client.delete(f"/reservations/{reservation_id}", params={"student_id":standard_student2.id})
 
 
-    assert create_reservation.status_code == 201
-    assert delete_reservation.status_code == 403
-    assert delete_reservation.json()["detail"] == 'Non sei autorizzato a cancellare questa prenotazione'
+    assert create_reservation_response.status_code == 201
+    assert delete__student2_reservation_student1_response.status_code == 403
+    assert delete__student2_reservation_student1_response.json()["detail"] == 'Non sei autorizzato a cancellare questa prenotazione'
 
 
 
@@ -667,9 +667,9 @@ def test_delete_booking_to_already_started_lesson(standard_reservation, standard
 
     monkeypatch.setattr("backend.reservation.datetime", MockDatetime)
 
-    response = client.delete(f"/reservations/{standard_reservation.id}")
+    delete_reservation_response = client.delete(f"/reservations/{standard_reservation.id}")
 
-    assert response.status_code == 400
-    assert response.json()["detail"] == "Non puoi cancellare la prenotazione"
+    assert delete_reservation_response.status_code == 400
+    assert delete_reservation_response.json()["detail"] == "Non puoi cancellare la prenotazione"
 
     
