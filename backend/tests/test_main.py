@@ -784,7 +784,7 @@ def no_capacity_room():
     db = TestSessionLocal()
     
     no_capacity_room = RoomDB(
-        name="Testroom",
+        name="Testroom2",
         capacity=1
     )
 
@@ -854,4 +854,52 @@ def test_overbooking_to_lesson(no_capacity_room, standard_teacher, standard_stud
     assert response_2.status_code == 201
     assert response_3.status_code == 409
     assert response_3.json()["detail"] == 'Posti esauriti per questa lezione'
+
+@pytest.fixture
+def standard_lesson2(standard_teacher2, no_capacity_room):
+
+    db = TestSessionLocal()
+    
+    start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    end_time = start_time + timedelta(hours=2)
+
+    lesson = LessonDB(
+        name="TestLesson",
+        start_time=start_time,
+        end_time=end_time,
+        teacher_id=standard_teacher2.id,
+        room_id=no_capacity_room.id,
+    )
+    db.add(lesson)
+    db.commit()
+    db.refresh(lesson)
+    try:
+        yield lesson
+    finally:
+        existing = db.get(LessonDB, lesson.id)
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+        db.close()
+
+def test_booking_to_overlapping_time_lesson(standard_lesson2, standard_lesson, standard_student):
+
+    payload_1 = {
+        "student_id": standard_student.id,
+        "lesson_id": standard_lesson.id
+    }
+
+    response_1 = client.post("/reservations", json=payload_1)
+
+    payload_2 = {
+        "student_id": standard_student.id,
+        "lesson_id": standard_lesson2.id
+    }
+
+    response_2 = client.post("/reservations", json=payload_2)
+
+    assert response_1.status_code == 201
+    assert response_2.status_code == 409
+    assert response_2.json()["detail"] == 'Hai gia una lezione in questo orario'
+
     
