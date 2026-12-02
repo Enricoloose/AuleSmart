@@ -36,3 +36,12 @@ def test_healt_check():
     assert response.status_code == 200
     assert response.json() == "Server is running"
 
+
+def test_get_list_users():
+
+    response = client.get("/users")
+
+    assert response.status_code == 200
+
+
+
