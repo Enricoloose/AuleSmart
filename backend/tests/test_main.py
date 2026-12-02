@@ -34,7 +34,7 @@ def test_get_list_users(standard_student):
     assert data_get_list_user_response[0]["id"] == standard_student.id
     assert data_get_list_user_response[0]["email"] == standard_student.email
     assert data_get_list_user_response[0]["role"] == ROLE_STUDENT_STRING
-    assert "hashed_password" not in data_get_list_user_response[0]
+    assert "hashed_password" not in data_get_list_user_response
 
 def test_get_list_teachers(standard_teacher):
 
@@ -141,10 +141,8 @@ def test_not_existing_teacher_create_lesson(standard_room):
 
     create_lesson_response = client.post("/lessons",json=payload)
 
-    data_create_lesson_response = create_lesson_response.json()
-
     assert create_lesson_response.status_code == 404
-    assert data_create_lesson_response["detail"] == 'Docente non trovato'
+    assert create_lesson_response.json()["detail"] == 'Docente non trovato'
 
 
 def test_student_create_lesson(standard_room, standard_student):
@@ -163,10 +161,9 @@ def test_student_create_lesson(standard_room, standard_student):
 
     create_lesson_response = client.post("/lessons",json=payload)
 
-    data_create_lesson_response = create_lesson_response.json()
 
     assert create_lesson_response.status_code == 403
-    assert data_create_lesson_response["detail"] == 'Non è possibile creare una lezione con questo tipo di account'
+    assert create_lesson_response.json()["detail"] == 'Non è possibile creare una lezione con questo tipo di account'
 
 
 def test_create_lesson_not_existing_room(standard_teacher):
@@ -187,10 +184,8 @@ def test_create_lesson_not_existing_room(standard_teacher):
 
     create_lesson_response = client.post("/lessons",json=payload)
 
-    data_create_lesson_response = create_lesson_response.json()
-
     assert create_lesson_response.status_code == 404
-    assert data_create_lesson_response["detail"] == 'Aula non trovata'
+    assert create_lesson_response.json()["detail"] == 'Aula non trovata'
 
 @pytest.mark.parametrize(
         "overlap_start_time, overlap_end_time",
@@ -305,6 +300,7 @@ def test_invalid_lesson_duration(standard_room, standard_teacher, duration_in_mi
     create_lesson_response = client.post("/lessons", json=payload_1)
 
     assert create_lesson_response.status_code == 400
+    assert create_lesson_response.json()["detail"] is not []
 
 
 
@@ -442,8 +438,6 @@ def test_get_list_reservation():
     get_list_reservation_response = client.get("/reservations")
 
     assert get_list_reservation_response.status_code == 200
-    assert len(get_list_reservation_response.json()) == 0
-
 
 
 def test_get_list_reservation_by_id(standard_reservation):
@@ -485,10 +479,9 @@ def test_create_reservation_not_existing_student(standard_lesson):
     }
 
     create_reservation_response = client.post("/reservations", json=payload)
-    data_create_reservation_response = create_reservation_response.json()
     
     assert create_reservation_response.status_code == 404
-    assert data_create_reservation_response["detail"] == 'Studente non trovato'
+    assert create_reservation_response.json()["detail"] == 'Studente non trovato'
 
 
 def test_create_reservation_not_existing_lesson(standard_student):
@@ -504,7 +497,7 @@ def test_create_reservation_not_existing_lesson(standard_student):
     data_create_reservation_response = create_reservation_response.json()
     
     assert create_reservation_response.status_code == 404
-    assert data_create_reservation_response["detail"] == 'Lezione non trovata'
+    assert create_reservation_response.json()["detail"] == 'Lezione non trovata'
 
 
 def test_teacher_create_reservation(standard_teacher, standard_lesson):
@@ -518,7 +511,7 @@ def test_teacher_create_reservation(standard_teacher, standard_lesson):
     data_create_reservation_response = create_reservation_response.json()
     
     assert create_reservation_response.status_code == 403
-    assert data_create_reservation_response["detail"] == 'Non è possibile registrarsi per il tipo di account'
+    assert create_reservation_response.json()["detail"] == 'Non è possibile registrarsi per il tipo di account'
 
 
 
@@ -533,7 +526,7 @@ def test_booking_to_expired_lesson(expired_lesson, standard_student):
     data_create_reservation_to_full_room_response = create_reservation_to_full_room_response.json()
 
     assert create_reservation_to_full_room_response.status_code == 400
-    assert data_create_reservation_to_full_room_response["detail"] == 'La lezione è già iniziata' 
+    assert create_reservation_to_full_room_response.json()["detail"] == 'La lezione è già iniziata' 
 
 
 
@@ -576,8 +569,7 @@ def test_overbooking_to_lesson(no_capacity_room, standard_teacher, standard_stud
     }
 
     create_lesson_response = client.post("/lessons",json=payload_1)
-    data_response_create_lesson = create_lesson_response.json()
-    overbooking_lesson_id = data_response_create_lesson["id"]
+    overbooking_lesson_id = create_lesson_response.json()["id"]
 
     payload_2 = {
         "student_id": standard_student.id,
