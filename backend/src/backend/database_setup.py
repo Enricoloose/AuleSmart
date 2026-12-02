@@ -1,8 +1,9 @@
 import os
 from collections.abc import Generator
+
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import Session, sessionmaker
 
 load_dotenv()
 

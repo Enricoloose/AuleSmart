@@ -1,7 +1,18 @@
 from datetime import datetime
-from sqlalchemy import String, Integer, DateTime, ForeignKey, Enum as SQLEnum, CheckConstraint, UniqueConstraint
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+)
+from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
 from backend.models import Role
+
 
 class Base(DeclarativeBase):
     pass
