@@ -61,11 +61,25 @@ def standard_user():
         db.commit()
         db.close()
 
-def test_get_list_users():
+def test_get_empty_list_users():
 
     response = client.get("/users")
 
     assert response.status_code == 200
+    assert response.json() == []
+
+def test_get_list_users(standard_user):
+
+    response = client.get("/users")
+
+    data_response = response.json()
+
+    assert response.status_code == 200
+    assert len(data_response) == 1
+    assert data_response[0]["id"] == standard_user.id
+    assert data_response[0]["email"] == standard_user.email
+    assert data_response[0]["role"] == "STUDENT"
+    assert "hashed_password" not in data_response[0]
 
 def test_get_list_teachers():
 
