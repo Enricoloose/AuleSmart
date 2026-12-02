@@ -1,7 +1,16 @@
-from backend.models import Room,Lesson,Reservation,User,Role
-from backend.exceptions.booking_exceptions import UnauthorizedRoleError
-from backend.exceptions.lesson_exceptions import MaxDurationLessonError,OverLappingTimeLesson,OverLappingRoomLesson,UnauthorizedDeleteError,TimeDeleteError,MinDurationLessonError,LessonNotFoundError
 from datetime import datetime, timedelta
+
+from backend.exceptions.booking_exceptions import UnauthorizedRoleError
+from backend.exceptions.lesson_exceptions import (
+    LessonNotFoundError,
+    MaxDurationLessonError,
+    MinDurationLessonError,
+    OverLappingRoomLesson,
+    OverLappingTimeLesson,
+    TimeDeleteError,
+    UnauthorizedDeleteError,
+)
+from backend.models import Lesson, Role, User
 
 MAX_LESSON_DURATION = timedelta(hours=2,minutes=30)
 MIN_LESSON_DURATION = timedelta(hours=1)
