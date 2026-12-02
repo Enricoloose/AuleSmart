@@ -41,7 +41,7 @@ def test_healt_check():
 
 
 @pytest.fixture
-def standard_user():
+def standard_student():
     db = TestSessionLocal()
 
     standard_user = UserDB(
@@ -68,7 +68,7 @@ def test_get_empty_list_users():
     assert response.status_code == 200
     assert response.json() == []
 
-def test_get_list_users(standard_user):
+def test_get_list_users(standard_student):
 
     response = client.get("/users")
 
@@ -76,8 +76,8 @@ def test_get_list_users(standard_user):
 
     assert response.status_code == 200
     assert len(data_response) == 1
-    assert data_response[0]["id"] == standard_user.id
-    assert data_response[0]["email"] == standard_user.email
+    assert data_response[0]["id"] == standard_student.id
+    assert data_response[0]["email"] == standard_student.email
     assert data_response[0]["role"] == "STUDENT"
     assert "hashed_password" not in data_response[0]
 
@@ -87,21 +87,28 @@ def test_get_list_teachers():
 
     assert response.status_code == 200
 
-def test_get_list_students():
+def test_get_list_students(standard_student):
 
     response = client.get("/users/students")
-
-    assert response.status_code == 200
-
-def test_get_user_by_id(standard_user):
-
-    response = client.get(f"/users/{standard_user.id}")
 
     data_response = response.json()
     
     assert response.status_code == 200
-    assert data_response["id"] == standard_user.id
-    assert data_response["email"] == standard_user.email
+    assert len(data_response) == 1
+    assert data_response[0]["id"] == standard_student.id
+    assert data_response[0]["email"] == standard_student.email
+    assert data_response[0]["role"] == "STUDENT"
+    assert "hashed_password" not in data_response[0]
+
+def test_get_user_by_id(standard_student):
+
+    response = client.get(f"/users/{standard_student.id}")
+
+    data_response = response.json()
+    
+    assert response.status_code == 200
+    assert data_response["id"] == standard_student.id
+    assert data_response["email"] == standard_student.email
     assert data_response["role"] == "STUDENT"
     assert "hashed_password" not in data_response
 
