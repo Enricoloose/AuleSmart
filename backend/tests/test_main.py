@@ -43,5 +43,15 @@ def test_get_list_users():
 
     assert response.status_code == 200
 
+def test_get_list_teachers():
 
+    response = client.get("/users/teachers")
+
+    assert response.status_code == 200
+
+def test_get_list_students():
+
+    response = client.get("/users/students")
+
+    assert response.status_code == 200
 
