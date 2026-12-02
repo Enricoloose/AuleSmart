@@ -105,7 +105,9 @@ def standard_room():
 
 @pytest.fixture
 def standard_lesson(standard_teacher, standard_room):
+    
     db = TestSessionLocal()
+
     start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
     end_time = start_time + timedelta(hours=2)
 
@@ -647,4 +649,209 @@ def test_get_list_reservation_by_id(standard_reservation):
     assert data_response["created_at"] is not None
 
 
+def test_create_reservation(standard_student, standard_lesson):
 
+    payload = {
+        "student_id": standard_student.id,
+        "lesson_id": standard_lesson.id,
+    }
+
+    response = client.post("/reservations", json=payload)
+    data_response = response.json()
+
+    assert response.status_code == 201
+    assert data_response["id"] is not None
+    assert data_response["student_id"] == standard_student.id
+    assert data_response["lesson_id"] == standard_lesson.id
+
+
+def test_create_reservation_not_existing_student(standard_lesson):
+
+    not_existing_student_id = -999
+
+    payload = {
+        "student_id": not_existing_student_id,
+        "lesson_id": standard_lesson.id,
+    }
+
+    response = client.post("/reservations", json=payload)
+    data_response = response.json()
+    
+    assert response.status_code == 404
+    assert data_response["detail"] == 'Studente non trovato'
+
+
+def test_create_reservation_not_existing_lesson(standard_student):
+
+    not_existing_lesson_id = -999
+
+    payload = {
+        "student_id": standard_student.id,
+        "lesson_id": not_existing_lesson_id,
+    }
+    
+    response = client.post("/reservations", json=payload)
+    data_response = response.json()
+    
+    assert response.status_code == 404
+    assert data_response["detail"] == 'Lezione non trovata'
+
+
+def test_teacher_create_reservation(standard_teacher, standard_lesson):
+
+    payload = {
+        "student_id": standard_teacher.id,
+        "lesson_id": standard_lesson.id,
+    }
+
+    response = client.post("/reservations", json=payload)
+    data_response = response.json()
+    
+    assert response.status_code == 403
+    assert data_response["detail"] == 'Non è possibile registrarsi per il tipo di account'
+
+@pytest.fixture
+def expired_lesson(standard_teacher, standard_room):
+
+    db = TestSessionLocal()
+    
+    expired_start_time = (datetime.now() - timedelta(days=1)).replace(microsecond=0)
+    expired_end_time = expired_start_time + timedelta(hours=2)
+
+    lesson = LessonDB(
+        name="TestLesson",
+        start_time=expired_start_time,
+        end_time=expired_end_time,
+        teacher_id=standard_teacher.id,
+        room_id=standard_room.id,
+    )
+    db.add(lesson)
+    db.commit()
+    db.refresh(lesson)
+    try:
+        yield lesson
+    finally:
+        existing = db.get(LessonDB, lesson.id)
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+        db.close()
+
+def test_booking_to_expired_lesson(expired_lesson, standard_student):
+
+    payload = {
+        "student_id": standard_student.id,
+        "lesson_id": expired_lesson.id,
+    }
+
+    response = client.post("/reservations", json=payload)
+    data_response = response.json()
+
+    assert response.status_code == 400
+    assert data_response["detail"] == 'La lezione è già iniziata' 
+
+
+
+def test_double_booking_to_lesson(standard_student, standard_lesson):
+
+    payload_1 = {
+        "student_id": standard_student.id,
+        "lesson_id": standard_lesson.id
+    }
+    
+    response_1 = client.post("/reservations", json=payload_1)
+    data_response_1 = response_1.json()
+
+    payload_2 = {
+        "student_id": standard_student.id,
+        "lesson_id": standard_lesson.id
+    }
+
+    response_2 = client.post("/reservations", json=payload_2)
+    data_response_2 = response_2.json()
+
+    assert response_1.status_code == 201
+    assert data_response_1["id"] is not None
+    assert data_response_1["student_id"] == standard_student.id
+    assert data_response_1["lesson_id"] == standard_lesson.id
+    assert response_2.status_code == 409
+    assert data_response_2["detail"] == 'Utente già iscritto per questa lezione'
+
+
+@pytest.fixture()
+def no_capacity_room():
+
+    db = TestSessionLocal()
+    
+    no_capacity_room = RoomDB(
+        name="Testroom",
+        capacity=1
+    )
+
+    db.add(no_capacity_room)
+    db.commit()
+    db.refresh(no_capacity_room)
+    try:
+        yield no_capacity_room
+    finally:
+        db.delete(no_capacity_room)
+        db.commit()
+        db.close()
+
+@pytest.fixture()
+def standard_student2():
+    db = TestSessionLocal()
+
+    standard_student2 = UserDB(
+        email="test2.student@edu.unife.it",
+        hashed_password="secret",
+        name="Test",
+        surname="Student",
+        role=Role.STUDENT,
+    )
+    db.add(standard_student2)
+    db.commit()
+    db.refresh(standard_student2)
+    try:
+        yield standard_student2
+    finally:
+        db.delete(standard_student2)
+        db.commit()
+        db.close()
+
+def test_overbooking_to_lesson(no_capacity_room, standard_teacher, standard_student, standard_student2):
+
+    lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    lesson_end_time = lesson_start_time + timedelta(hours=2)
+
+    payload_1 = {
+        "name" : "TestLesson",
+        "start_time": lesson_start_time.isoformat(),
+        "end_time": lesson_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": no_capacity_room.id,
+    }
+
+    create_lesson_response = client.post("/lessons",json=payload_1)
+    data_response_create_lesson = create_lesson_response.json()
+    overbooking_lesson_id = data_response_create_lesson["id"]
+
+    payload_2 = {
+        "student_id": standard_student.id,
+        "lesson_id": overbooking_lesson_id
+    }
+
+    response_2 = client.post("/reservations", json=payload_2)
+
+    payload_3 = {
+        "student_id": standard_student2.id,
+        "lesson_id": overbooking_lesson_id
+    }
+    
+    response_3 = client.post("/reservations", json=payload_2)
+
+    assert create_lesson_response.status_code == 201
+    assert response_2.status_code == 201
+    assert response_3.status_code == 409
+    assert response_3.json()["detail"] == 'Posti esauriti per questa lezione'
+    
