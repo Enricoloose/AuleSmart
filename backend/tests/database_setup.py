@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.database_setup import get_database
-from backend.main import app
+from backend.endpoint import app
 
 load_dotenv()
 
