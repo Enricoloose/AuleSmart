@@ -5,7 +5,10 @@ from backend.database import get_database
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy import create_engine
 from dotenv import load_dotenv
+from backend.database_model import UserDB
+from backend.models import Role
 import os
+import pytest
 
 load_dotenv()
 
@@ -37,6 +40,27 @@ def test_healt_check():
     assert response.json() == "Server is running"
 
 
+@pytest.fixture
+def standard_user():
+    db = TestSessionLocal()
+
+    standard_user = UserDB(
+        email="test.user@edu.unife.it",
+        hashed_password="secret",
+        name="Test",
+        surname="User",
+        role=Role.STUDENT,
+    )
+    db.add(standard_user)
+    db.commit()
+    db.refresh(standard_user)
+    try:
+        yield standard_user
+    finally:
+        db.delete(standard_user)
+        db.commit()
+        db.close()
+
 def test_get_list_users():
 
     response = client.get("/users")
@@ -54,4 +78,18 @@ def test_get_list_students():
     response = client.get("/users/students")
 
     assert response.status_code == 200
+
+def test_get_user_by_id(standard_user):
+
+    response = client.get(f"/users/{standard_user.id}")
+
+    data_response = response.json()
+    
+    assert response.status_code == 200
+    assert data_response["id"] == standard_user.id
+    assert data_response["email"] == standard_user.email
+    assert data_response["role"] == "STUDENT"
+    assert "hashed_password" not in data_response
+
+
 
