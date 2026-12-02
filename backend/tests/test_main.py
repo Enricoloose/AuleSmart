@@ -389,7 +389,37 @@ def test_room_overlap_lesson(standard_teacher, standard_room, standard_room_2):
     assert data_response_1["room_id"] == standard_room.id
     assert data_response_2["detail"] == "Il docente ha già una lezione programmata"
 
-    
+@pytest.mark.parametrize(
+        "duration_in_minutes",
+        [
+            (0),
+            (-15),
+            (151),
+            (250),
+        ]
+)
+def test_invalid_lesson_duration(standard_room, standard_teacher, duration_in_minutes):
+
+    invalid_lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    invalid_lesson_end_time = invalid_lesson_start_time + timedelta(minutes=duration_in_minutes)
+
+    payload_1 = {
+        "name": "TestLesson",
+        "start_time": invalid_lesson_start_time.isoformat(),
+        "end_time": invalid_lesson_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room.id,
+    }
+
+    response_1 = client.post("/lessons", json=payload_1)
+    data_response_1 = response_1.json()
+
+    assert response_1.status_code == 400
+
+
+
+
+
 
 
 
