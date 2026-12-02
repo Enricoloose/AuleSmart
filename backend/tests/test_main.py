@@ -450,6 +450,8 @@ def test_success_delete_lesson(standard_teacher,standard_room):
 
     delete_lesson_2_response = client.delete(f"/lessons/{lesson_2_id}", params={"teacher_id":standard_teacher.id})
 
+    assert response_1.status_code == 201
+    assert response_2.status_code == 201
     assert delete_lesson_2_response.status_code == 204
     assert client.get(f"/lessons/{lesson_2_id}").status_code == 404
 
