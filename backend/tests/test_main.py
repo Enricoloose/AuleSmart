@@ -5,7 +5,7 @@ from backend.database import get_database
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy import create_engine
 from dotenv import load_dotenv
-from backend.database_model import UserDB, RoomDB
+from backend.database_model import UserDB, RoomDB, ReservationDB, LessonDB
 from backend.models import Role
 import os
 import pytest
@@ -103,6 +103,49 @@ def standard_room():
         db.commit()
         db.close()
 
+@pytest.fixture
+def standard_lesson(standard_teacher, standard_room):
+    db = TestSessionLocal()
+    start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    end_time = start_time + timedelta(hours=2)
+
+    lesson = LessonDB(
+        name="TestLesson",
+        start_time=start_time,
+        end_time=end_time,
+        teacher_id=standard_teacher.id,
+        room_id=standard_room.id,
+    )
+    db.add(lesson)
+    db.commit()
+    db.refresh(lesson)
+    try:
+        yield lesson
+    finally:
+        existing = db.get(LessonDB, lesson.id)
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+        db.close()
+
+@pytest.fixture
+def standard_reservation(standard_student, standard_lesson):
+    db = TestSessionLocal()
+    reservation = ReservationDB(
+        student_id=standard_student.id,
+        lesson_id=standard_lesson.id,
+    )
+    db.add(reservation)
+    db.commit()
+    db.refresh(reservation)
+    try:
+        yield reservation
+    finally:
+        existing = db.get(ReservationDB, reservation.id)
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+        db.close()
 
 
 def test_get_empty_list_users():
@@ -565,8 +608,43 @@ def test_delete_started_lesson(standard_room, standard_teacher, monkeypatch):
     assert delete_current_lesson_response.json()["detail"] == 'Impossibile cancellare la lezione: la lezione è già avviata'
 
 
+def test_get_list_reservation():
 
+    response = client.get("/reservations")
 
+    assert response.status_code == 200
+    assert len(response.json()) == 0
+
+@pytest.fixture
+def standard_reservation(standard_student, standard_lesson):
+
+    db = TestSessionLocal()
+        
+    standard_reservation = ReservationDB(
+        student_id = standard_student.id,
+        lesson_id = standard_lesson.id
+    )
+    db.add(standard_reservation)
+    db.commit()
+    db.refresh(standard_reservation)
+    try:
+        yield standard_reservation
+    finally:
+        db.delete(standard_reservation)
+        db.commit()
+        db.close()
+
+def test_get_list_reservation_by_id(standard_reservation):
+
+    response = client.get(f"/reservations/{standard_reservation.id}")
+
+    data_response = response.json()
+
+    assert response.status_code == 200
+    assert data_response["id"] == standard_reservation.id
+    assert data_response["student_id"] == standard_reservation.student_id
+    assert data_response["lesson_id"] == standard_reservation.lesson_id
+    assert data_response["created_at"] is not None
 
 
 
