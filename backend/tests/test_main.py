@@ -5,7 +5,7 @@ from backend.database import get_database
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy import create_engine
 from dotenv import load_dotenv
-from backend.database_model import UserDB
+from backend.database_model import UserDB, RoomDB
 from backend.models import Role
 import os
 import pytest
@@ -45,10 +45,10 @@ def standard_student():
     db = TestSessionLocal()
 
     standard_user = UserDB(
-        email="test.user@edu.unife.it",
+        email="test.student@edu.unife.it",
         hashed_password="secret",
         name="Test",
-        surname="User",
+        surname="Student",
         role=Role.STUDENT,
     )
     db.add(standard_user)
@@ -60,6 +60,49 @@ def standard_student():
         db.delete(standard_user)
         db.commit()
         db.close()
+
+@pytest.fixture
+def standard_teacher():
+    db = TestSessionLocal()
+
+    standard_teacher = UserDB(
+        email="test.teacher@edu.unife.it",
+        hashed_password="secret",
+        name="Test",
+        surname="Teacher",
+        role=Role.TEACHER,
+    )
+    db.add(standard_teacher)
+    db.commit()
+    db.refresh(standard_teacher)
+    try:
+        yield standard_teacher
+    finally:
+        db.delete(standard_teacher)
+        db.commit()
+        db.close()
+
+
+@pytest.fixture
+def standard_room():
+    db = TestSessionLocal()
+
+    standard_room = RoomDB(
+        name="Testroom",
+        capacity=50
+    )
+
+    db.add(standard_room)
+    db.commit()
+    db.refresh(standard_room)
+    try:
+        yield standard_room
+    finally:
+        db.delete(standard_room)
+        db.commit()
+        db.close()
+
+
 
 def test_get_empty_list_users():
 
@@ -81,11 +124,18 @@ def test_get_list_users(standard_student):
     assert data_response[0]["role"] == "STUDENT"
     assert "hashed_password" not in data_response[0]
 
-def test_get_list_teachers():
+def test_get_list_teachers(standard_teacher):
 
     response = client.get("/users/teachers")
 
+    data_response = response.json()
+    
     assert response.status_code == 200
+    assert len(data_response) == 1
+    assert data_response[0]["id"] == standard_teacher.id
+    assert data_response[0]["email"] == standard_teacher.email
+    assert data_response[0]["role"] == "TEACHER"
+    assert "hashed_password" not in data_response[0]
 
 def test_get_list_students(standard_student):
 
@@ -111,6 +161,23 @@ def test_get_user_by_id(standard_student):
     assert data_response["email"] == standard_student.email
     assert data_response["role"] == "STUDENT"
     assert "hashed_password" not in data_response
+
+
+def test_get_room():
+
+    response = client.get("/rooms")
+
+    assert response.status_code == 200
+
+def test_get_room_by_id(standard_room):
+
+    response = client.get(f"/rooms/{standard_room.id}")
+
+    data_response = response.json()
+
+    assert response.status_code == 200
+    assert data_response["id"] == standard_room.id
+    assert data_response["capacity"] == standard_room.capacity
 
 
 
