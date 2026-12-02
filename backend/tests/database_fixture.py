@@ -110,10 +110,14 @@ def standard_lesson2(standard_teacher2, no_capacity_room):
     db.add(lesson)
     db.commit()
     db.refresh(lesson)
+    lesson_id = lesson.id
     try:
         yield lesson
     finally:
-        existing = db.get(LessonDB, lesson.id)
+        db.expunge_all()
+        db.rollback()
+        db.expunge_all()
+        existing = db.get(LessonDB, lesson_id)
         if existing is not None:
             db.delete(existing)
             db.commit()
@@ -196,10 +200,14 @@ def standard_lesson(standard_teacher, standard_room):
     db.add(lesson)
     db.commit()
     db.refresh(lesson)
+    lesson_id = lesson.id
     try:
         yield lesson
     finally:
-        existing = db.get(LessonDB, lesson.id)
+        db.expunge_all()
+        db.rollback()
+        db.expunge_all()
+        existing = db.get(LessonDB, lesson_id)
         if existing is not None:
             db.delete(existing)
             db.commit()
@@ -223,10 +231,14 @@ def expired_lesson(standard_teacher, standard_room):
     db.add(lesson)
     db.commit()
     db.refresh(lesson)
+    lesson_id = lesson.id
     try:
         yield lesson
     finally:
-        existing = db.get(LessonDB, lesson.id)
+        db.expunge_all()
+        db.rollback()
+        db.expunge_all()
+        existing = db.get(LessonDB, lesson_id)
         if existing is not None:
             db.delete(existing)
             db.commit()
@@ -243,10 +255,14 @@ def standard_reservation(standard_student, standard_lesson):
     db.add(reservation)
     db.commit()
     db.refresh(reservation)
+    reservation_id = reservation.id
     try:
         yield reservation
     finally:
-        existing = db.get(ReservationDB, reservation.id)
+        db.expunge_all()
+        db.rollback()
+        db.expunge_all()
+        existing = db.get(ReservationDB, reservation_id)
         if existing is not None:
             db.delete(existing)
             db.commit()
