@@ -412,14 +412,46 @@ def test_invalid_lesson_duration(standard_room, standard_teacher, duration_in_mi
     }
 
     response_1 = client.post("/lessons", json=payload_1)
-    data_response_1 = response_1.json()
 
     assert response_1.status_code == 400
 
 
 
+def test_success_delete_lesson(standard_teacher,standard_room):
 
+    lesson_1_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)
 
+    payload_1 = {
+        "name": "TestLesson",
+        "start_time": lesson_1_start_time.isoformat(),
+        "end_time": lesson_1_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room.id,
+    }
+
+    response_1 = client.post("/lessons", json=payload_1)
+    data_response_1 = response_1.json()
+
+    lesson_2_start_time = lesson_1_end_time + timedelta(hours=1)
+    lesson_2_end_time = lesson_2_start_time + timedelta(hours=2)
+
+    payload_2 = {
+        "name": "TestLesson2",
+        "start_time": lesson_2_start_time.isoformat(),
+        "end_time": lesson_2_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room.id,
+    }
+
+    response_2 = client.post("/lessons",json=payload_2)
+    data_response_2 = response_2.json()
+    lesson_2_id = data_response_2["id"]
+
+    delete_lesson_2_response = client.delete(f"/lessons/{lesson_2_id}", params={"teacher_id":standard_teacher.id})
+
+    assert delete_lesson_2_response.status_code == 204
+    assert client.get(f"/lessons/{lesson_2_id}").status_code == 404
 
 
 
