@@ -258,6 +258,140 @@ def test_student_create_lesson(standard_room, standard_student):
     assert data_response["detail"] == 'Non è possibile creare una lezione con questo tipo di account'
 
 
+def test_create_lesson_not_existing_room(standard_teacher):
+
+    not_existing_room_id = -999
+
+    #microseconds 0 perche MySQl toglie i microsecondi
+    test_lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    test_lesson_end_time = test_lesson_start_time + timedelta(hours=2)
+
+    payload = {
+        "name" : "TestLesson",
+        "start_time": test_lesson_start_time.isoformat(),
+        "end_time": test_lesson_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": not_existing_room_id,
+    }
+
+    response = client.post("/lessons",json=payload)
+
+    data_response = response.json()
+
+    assert response.status_code == 404
+    assert data_response["detail"] == 'Aula non trovata'
+
+@pytest.mark.parametrize(
+        "overlap_start_time, overlap_end_time",
+        [
+            #la seconda lezione inizia prima ma finisce durante
+            (-30,60),
+            #la seconda inizia durante ma finisce dopo
+            (30,120),
+            #inzia e finisce durante la lezione
+            (0,60),
+            #stessi orari
+            (0,120)
+        ]
+)
+def test_create_time_overlap_lesson(standard_teacher, standard_room, overlap_start_time, overlap_end_time):
+
+    lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    lesson_end_time = lesson_start_time + timedelta(hours=2)
+
+    payload_1 = {
+            "name" : "TestLesson",
+            "start_time": lesson_start_time.isoformat(),
+            "end_time": lesson_end_time.isoformat(),
+            "teacher_id": standard_teacher.id,
+            "room_id": standard_room.id,
+        }
+
+    response_1 = client.post("/lessons",json=payload_1)
+    data_response_1 = response_1.json()
+
+    overlap_lesson_start_time = (lesson_start_time + timedelta(minutes=overlap_start_time)).replace(microsecond=0)
+    overlap_lesson_end_time = overlap_lesson_start_time + timedelta(minutes=overlap_end_time)
+
+    payload_2 = {
+        "name" : "TestLesson2",
+        "start_time": overlap_lesson_start_time.isoformat(),
+        "end_time": overlap_lesson_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room.id,
+    }
+
+    response_2 = client.post("/lessons",json=payload_2)
+    data_response_2 = response_2.json()
+
+    assert response_1.status_code == 201
+    assert response_2.status_code == 409
+    assert data_response_1["id"] is not None
+    assert data_response_1["start_time"] == lesson_start_time.isoformat()
+    assert data_response_1["end_time"] == lesson_end_time.isoformat()
+    assert data_response_1["teacher_id"] == standard_teacher.id
+    assert data_response_1["room_id"] == standard_room.id
+    assert data_response_2["detail"] == "Sovrapposizione temporale della lezione"
+
+
+@pytest.fixture
+def standard_room_2():
+    db = TestSessionLocal()
+
+    room = RoomDB(
+        name="Testroom2",
+        capacity=30,
+    )
+    db.add(room)
+    db.commit()
+    db.refresh(room)
+    try:
+        yield room
+    finally:
+        db.delete(room)
+        db.commit()
+        db.close()
+
+
+def test_room_overlap_lesson(standard_teacher, standard_room, standard_room_2):
+
+    lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    lesson_end_time = lesson_start_time + timedelta(hours=2)
+
+    payload_1 = {
+        "name": "TestLesson",
+        "start_time": lesson_start_time.isoformat(),
+        "end_time": lesson_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room.id,
+    }
+
+    response_1 = client.post("/lessons", json=payload_1)
+    data_response_1 = response_1.json()
+
+    payload_2 = {
+        "name": "TestLesson2",
+        "start_time": lesson_start_time.isoformat(),
+        "end_time": lesson_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room_2.id,
+    }
+
+    response_2 = client.post("/lessons", json=payload_2)
+    data_response_2 = response_2.json()
+
+    assert response_1.status_code == 201
+    assert response_2.status_code == 409
+    assert data_response_1["id"] is not None
+    assert data_response_1["start_time"] == lesson_start_time.isoformat()
+    assert data_response_1["end_time"] == lesson_end_time.isoformat()
+    assert data_response_1["teacher_id"] == standard_teacher.id
+    assert data_response_1["room_id"] == standard_room.id
+    assert data_response_2["detail"] == "Il docente ha già una lezione programmata"
+
+    
+
+
 
 
 
