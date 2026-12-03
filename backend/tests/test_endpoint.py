@@ -4,9 +4,6 @@ import pytest
 from database_fixture import *
 from database_setup import TestSessionLocal, client
 
-from backend.database.database_model import LessonDB, ReservationDB, RoomDB, UserDB
-from backend.database.models import Role
-
 ROLE_STUDENT_STRING = "STUDENT"
 ROLE_TEACHER_STRING = "TEACHER"
 
