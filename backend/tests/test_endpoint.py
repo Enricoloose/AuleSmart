@@ -4,8 +4,8 @@ import pytest
 from database_fixture import *
 from database_setup import TestSessionLocal, client
 
-from backend.database_model import LessonDB, ReservationDB, RoomDB, UserDB
-from backend.models import Role
+from backend.database.database_model import LessonDB, ReservationDB, RoomDB, UserDB
+from backend.database.models import Role
 
 ROLE_STUDENT_STRING = "STUDENT"
 ROLE_TEACHER_STRING = "TEACHER"
@@ -412,7 +412,7 @@ def test_delete_started_lesson(standard_room, standard_teacher, monkeypatch):
         def now(cls):
             return fixed_datetime
 
-    monkeypatch.setattr("backend.main.datetime", MockDatetime)
+    monkeypatch.setattr("backend.services.lesson.datetime", MockDatetime)
 
     current_lesson_start_time = fixed_datetime
     current_lesson_end_time = current_lesson_start_time + timedelta(hours=2)
@@ -656,7 +656,7 @@ def test_delete_booking_to_already_started_lesson(standard_reservation, standard
         def now(cls):
             return fixed_datetime
 
-    monkeypatch.setattr("backend.reservation.datetime", MockDatetime)
+    monkeypatch.setattr("backend.services.reservation.datetime", MockDatetime)
 
     delete_reservation_response = client.delete(f"/reservations/{standard_reservation.id}")
 

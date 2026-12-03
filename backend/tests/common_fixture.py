@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from backend.models import Lesson, Role, Room, User
+from backend.database.models import Lesson, Role, Room, User
 
 
 @pytest.fixture

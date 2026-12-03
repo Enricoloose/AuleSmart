@@ -11,7 +11,7 @@ from sqlalchemy import (
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from backend.models import Role
+from backend.database.models import Role
 
 
 class Base(DeclarativeBase):

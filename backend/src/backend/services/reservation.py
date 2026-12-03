@@ -9,8 +9,8 @@ from backend.exceptions.booking_exceptions import (
     UnauthorizedRoleError,
 )
 from backend.exceptions.lesson_exceptions import OverLappingTimeLesson
-from backend.lesson import LessonArchive
-from backend.models import Lesson, Reservation, Role, Room, User
+from backend.services.lesson import LessonArchive
+from backend.database.models import Lesson, Reservation, Role, Room, User
 
 
 class BookingService:

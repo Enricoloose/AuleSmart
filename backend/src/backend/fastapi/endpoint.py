@@ -1,13 +1,10 @@
-from datetime import datetime
-
 from fastapi import Depends, FastAPI, HTTPException, status
-from pydantic import BaseModel, ConfigDict, Field, field_serializer
 from sqlalchemy import or_, select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from backend.database_model import LessonDB, ReservationDB, RoomDB, UserDB
-from backend.database_setup import get_database
+from backend.database.database_model import LessonDB, ReservationDB, RoomDB, UserDB
+from backend.database.database_setup import get_database
 from backend.exceptions.booking_exceptions import (
     DeleteReservationError,
     DoubleBookingError,
@@ -25,119 +22,27 @@ from backend.exceptions.lesson_exceptions import (
     TimeDeleteError,
     UnauthorizedDeleteError,
 )
-from backend.lesson import LessonArchive, LessonService
-from backend.models import Lesson, Reservation, Role, Room, User
-from backend.reservation import BookingService
+from backend.services.lesson import LessonArchive, LessonService
+from backend.fastapi.mappers import (
+    lesson_to_domain,
+    reservation_to_domain,
+    room_to_domain,
+    to_naive_local,
+    user_to_domain,
+)
+from backend.database.models import Lesson, Role
+from backend.services.reservation import BookingService
+from backend.fastapi.schemas import (
+    LessonCreate,
+    LessonResponse,
+    ReservationCreate,
+    ReservationResponse,
+    RoomResponse,
+    UserResponse,
+)
 
 app = FastAPI(title="AuleSmart API")
 
-
-#schemi per fastapi
-
-
-class UserResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    email: str
-    name: str
-    surname: str
-    role: Role
-
-    @field_serializer("role")
-    def serialize_role(self, role: Role) -> str:
-        return role.name
-
-
-class RoomCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=255)
-    capacity: int = Field(..., gt=0)
-
-
-class RoomResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    capacity: int
-
-
-class LessonCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=255)
-    start_time: datetime
-    end_time: datetime
-    teacher_id: int
-    room_id: int
-
-
-class LessonResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    start_time: datetime
-    end_time: datetime
-    teacher_id: int
-    room_id: int
-
-
-class ReservationCreate(BaseModel):
-    student_id: int
-    lesson_id: int
-
-
-class ReservationResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    student_id: int
-    lesson_id: int
-    created_at: datetime
-
-
-def _to_naive_local(dt: datetime) -> datetime:
-    if dt.tzinfo is not None:
-        return dt.astimezone().replace(tzinfo=None)
-    return dt
-
-
-def _user_to_domain(user_db: UserDB) -> User:
-    return User(
-        id=user_db.id,
-        email=user_db.email,
-        hashed_password=user_db.hashed_password,
-        name=user_db.name,
-        surname=user_db.surname,
-        role=user_db.role,
-    )
-
-
-def _room_to_domain(room_db: RoomDB) -> Room:
-    return Room(
-        id=room_db.id,
-        name=room_db.name,
-        capacity=room_db.capacity,
-    )
-
-
-def _lesson_to_domain(lesson_db: LessonDB) -> Lesson:
-    return Lesson(
-        id=lesson_db.id,
-        name=lesson_db.name,
-        start_time=lesson_db.start_time,
-        end_time=lesson_db.end_time,
-        teacher_id=lesson_db.teacher_id,
-        room_id=lesson_db.room_id,
-    )
-
-
-def _reservation_to_domain(res_db: ReservationDB) -> Reservation:
-    return Reservation(
-        id=res_db.id,
-        student_id=res_db.student_id,
-        lesson_id=res_db.lesson_id,
-        created_at=res_db.created_at,
-    )
 
 @app.get("/health", tags=["Health"])
 def health_check(db: Session = Depends(get_database)):
@@ -145,13 +50,14 @@ def health_check(db: Session = Depends(get_database)):
         db.execute(text("SELECT 1"))
         return "Server is running"
     except SQLAlchemyError as e:
-        raise HTTPException(status_code=500, detail=f"Errore connessione DB: {e}")
+        raise HTTPException(status_code=500, detail=f"Errore connessione DB: {e}") from e
 
 
 @app.get("/users", response_model=list[UserResponse], tags=["Users"])
 def list_users(db: Session = Depends(get_database)):
     stmt = select(UserDB)
     return list(db.scalars(stmt).all())
+
 
 @app.get("/users/students", response_model=list[UserResponse], tags=["Users"])
 def list_students(db: Session = Depends(get_database)):
@@ -184,6 +90,7 @@ def get_room(room_id: int, db: Session = Depends(get_database)):
     if room is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aula non trovata")
     return room
+
 
 @app.get("/lessons", response_model=list[LessonResponse], tags=["Lessons"])
 def list_lessons(
@@ -231,28 +138,28 @@ def create_lesson(payload: LessonCreate, db: Session = Depends(get_database)):
         )
     ).all()
 
-    service = LessonService(existing_lesson=[_lesson_to_domain(l) for l in existing_lessons_db])
+    service = LessonService(existing_lesson=[lesson_to_domain(les) for les in existing_lessons_db])
     candidate = Lesson(
         id=0,
         name=payload.name,
-        start_time=_to_naive_local(payload.start_time),
-        end_time=_to_naive_local(payload.end_time),
+        start_time=to_naive_local(payload.start_time),
+        end_time=to_naive_local(payload.end_time),
         teacher_id=teacher_db.id,
         room_id=room_db.id,
     )
 
     try:
         created = service.create(
-            teacher=_user_to_domain(teacher_db),
+            teacher=user_to_domain(teacher_db),
             lesson=candidate,
             room_id=room_db.id,
         )
     except UnauthorizedRoleError as e:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e)) from e
     except (MinDurationLessonError, MaxDurationLessonError) as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except (OverLappingTimeLesson, OverLappingRoomLesson) as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from e
 
     lesson_db = LessonDB(
         name=created.name,
@@ -277,17 +184,17 @@ def delete_lesson(lesson_id: int, teacher_id: int, db: Session = Depends(get_dat
     if lesson_db is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lezione non trovata")
 
-    domain_lesson = _lesson_to_domain(lesson_db)
+    domain_lesson = lesson_to_domain(lesson_db)
     service = LessonService(existing_lesson=[domain_lesson])
 
     try:
-        service.delete(lesson=domain_lesson, teacher=_user_to_domain(teacher_db))
+        service.delete(lesson=domain_lesson, teacher=user_to_domain(teacher_db))
     except UnauthorizedDeleteError as e:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e)) from e
     except TimeDeleteError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except LessonNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
     db.delete(lesson_db)
     db.commit()
@@ -320,6 +227,7 @@ def get_reservation(reservation_id: int, db: Session = Depends(get_database)):
             detail="Prenotazione non trovata",
         )
     return reservation
+
 
 @app.post(
     "/reservations",
@@ -357,25 +265,25 @@ def create_reservation(payload: ReservationCreate, db: Session = Depends(get_dat
         if student_lesson_ids
         else []
     )
-    archive = LessonArchive([_lesson_to_domain(l) for l in archived_lessons_db])
+    archive = LessonArchive([lesson_to_domain(les) for les in archived_lessons_db])
 
     service = BookingService(
-        reservation=[_reservation_to_domain(r) for r in relevant_reservations_db],
+        reservation=[reservation_to_domain(r) for r in relevant_reservations_db],
         lesson_archive=archive,
     )
 
     try:
         created = service.book(
-            student=_user_to_domain(student_db),
-            lesson=_lesson_to_domain(lesson_db),
-            room=_room_to_domain(room_db),
+            student=user_to_domain(student_db),
+            lesson=lesson_to_domain(lesson_db),
+            room=room_to_domain(room_db),
         )
     except UnauthorizedRoleError as e:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e)) from e
     except ExpiredLessonError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except (OverbookingError, DoubleBookingError, OverLappingTimeLesson) as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from e
 
     reservation_db = ReservationDB(
         student_id=created.student_id,
@@ -385,12 +293,12 @@ def create_reservation(payload: ReservationCreate, db: Session = Depends(get_dat
     db.add(reservation_db)
     try:
         db.commit()
-    except IntegrityError:
+    except IntegrityError as e:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Utente già iscritto per questa lezione",
-        )
+        ) from e
     db.refresh(reservation_db)
     return reservation_db
 
@@ -422,20 +330,17 @@ def delete_reservation(
     if lesson_db is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lezione non trovata")
 
-    service = BookingService(reservation=[_reservation_to_domain(reservation_db)])
+    service = BookingService(reservation=[reservation_to_domain(reservation_db)])
 
     try:
         service.delete(
             student_id=reservation_db.student_id,
-            lesson=_lesson_to_domain(lesson_db),
+            lesson=lesson_to_domain(lesson_db),
         )
     except DeleteReservationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except ReservationNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
     db.delete(reservation_db)
     db.commit()
-
-
-

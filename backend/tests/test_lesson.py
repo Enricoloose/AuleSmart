@@ -20,8 +20,8 @@ from backend.exceptions.lesson_exceptions import (
     TimeDeleteError,
     UnauthorizedDeleteError,
 )
-from backend.lesson import LessonArchive, LessonService
-from backend.models import Lesson, Role, Room, User
+from backend.services.lesson import LessonArchive, LessonService
+from backend.database.models import Lesson, Role, Room, User
 
 
 def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson):
@@ -225,7 +225,7 @@ def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capa
         def now(cls):
             return fixed_datetime
 
-    monkeypatch.setattr("backend.lesson.datetime", MockDatetime)
+    monkeypatch.setattr("backend.services.lesson.datetime", MockDatetime)
 
     current_lesson_start_time = fixed_datetime
     current_lesson_end_time = current_lesson_start_time + timedelta(hours=2)

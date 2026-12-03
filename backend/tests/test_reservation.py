@@ -19,9 +19,9 @@ from backend.exceptions.booking_exceptions import (
     UnauthorizedRoleError,
 )
 from backend.exceptions.lesson_exceptions import OverLappingTimeLesson
-from backend.lesson import LessonArchive
-from backend.models import Lesson, Reservation, Role, Room, User
-from backend.reservation import BookingService
+from backend.services.lesson import LessonArchive
+from backend.database.models import Lesson, Reservation, Role, Room, User
+from backend.services.reservation import BookingService
 
 
 def test_success_booking_to_lesson(not_started_lesson):
@@ -136,7 +136,7 @@ def test_booking_to_started_lesson(monkeypatch, standard_teacher, standard_stude
         def now(cls):
             return fixed_datetime
 
-    monkeypatch.setattr("backend.reservation.datetime", MockDatetime)
+    monkeypatch.setattr("backend.services.reservation.datetime", MockDatetime)
 
     #Mi serve creare una lezione nel passato 
     past_start_time = fixed_datetime
@@ -176,7 +176,7 @@ def test_success_to_delete_reservation(standard_teacher, standard_student, room_
         def now(cls):
             return fixed_datetime
 
-    monkeypatch.setattr("backend.reservation.datetime", MockDatetime)
+    monkeypatch.setattr("backend.services.reservation.datetime", MockDatetime)
 
     lesson_start_time = fixed_datetime + timedelta(minutes=30)
     lesson_end_time = lesson_start_time + timedelta(hours=1)
@@ -287,7 +287,7 @@ def test_booking_to_adjacent_lesson(standard_student, room_with_standard_capacit
         def now(cls):
             return fixed_datetime
 
-    monkeypatch.setattr("backend.reservation.datetime", MockDatetime)
+    monkeypatch.setattr("backend.services.reservation.datetime", MockDatetime)
 
     lesson_1_start_time = fixed_datetime + timedelta(hours=4)
     lesson_1_end_time = lesson_1_start_time + timedelta(hours=2)

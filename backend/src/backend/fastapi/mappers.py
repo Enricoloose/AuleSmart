@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from backend.database_model import LessonDB, ReservationDB, RoomDB, UserDB
-from backend.models import Lesson, Reservation, Room, User
+from backend.database.database_model import LessonDB, ReservationDB, RoomDB, UserDB
+from backend.database.models import Lesson, Reservation, Room, User
 
 
 def to_naive_local(dt: datetime) -> datetime:
