@@ -23,7 +23,7 @@ from backend.exceptions.lesson_exceptions import (
     UnauthorizedDeleteError,
 )
 from backend.services.lesson import LessonArchive, LessonService
-from backend.fastapi.mappers import (
+from backend.api.mappers import (
     lesson_to_domain,
     reservation_to_domain,
     room_to_domain,
@@ -32,7 +32,7 @@ from backend.fastapi.mappers import (
 )
 from backend.database.models import Lesson, Role
 from backend.services.reservation import BookingService
-from backend.fastapi.schemas import (
+from backend.api.schemas import (
     LessonCreate,
     LessonResponse,
     ReservationCreate,

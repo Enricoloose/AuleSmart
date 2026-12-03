@@ -36,7 +36,7 @@ def test_get_list_users(standard_student):
     assert data_get_list_user_response[0]["id"] == standard_student.id
     assert data_get_list_user_response[0]["email"] == standard_student.email
     assert data_get_list_user_response[0]["role"] == ROLE_STUDENT_STRING
-    assert "hashed_password" not in data_get_list_user_response
+    assert "hashed_password" not in data_get_list_user_response[0]
 
 def test_get_list_teachers(standard_teacher):
 
