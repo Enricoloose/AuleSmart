@@ -19,8 +19,8 @@ from backend.api.schemas import (
     RoomResponse,
     UserResponse,
 )
-from backend.database.database_model import LessonDB, ReservationDB, RoomDB, UserDB
-from backend.database.database_setup import get_database
+from backend.database.database_model import LessonDB, ReservationDB, RoomDB, UserDB, Base
+from backend.database.database_setup import get_database, engine
 from backend.database.models import Lesson, Role
 from backend.exceptions.booking_exceptions import (
     DeleteReservationError,
@@ -41,6 +41,8 @@ from backend.exceptions.lesson_exceptions import (
 )
 from backend.services.lesson import LessonArchive, LessonService
 from backend.services.reservation import BookingService
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="AuleSmart API")
 
