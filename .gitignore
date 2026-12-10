@@ -90,3 +90,6 @@ mutants/
 
 ### Coverage
 .coverage
+
+### Agents Skill folder ###
+.agents/
