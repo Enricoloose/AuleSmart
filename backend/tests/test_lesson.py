@@ -24,7 +24,7 @@ from backend.exceptions.lesson_exceptions import (
 from backend.services.lesson import LessonArchive, LessonService
 
 
-def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson):
+def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson) -> None:
 
     service = LessonService()
 
@@ -38,7 +38,7 @@ def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,n
     assert created_lesson.name == not_started_lesson.name
     assert len(service.existing_lesson) == 1
 
-def test_only_teacher_create_lesson(room_with_standard_capacity,standard_student, not_started_lesson):
+def test_only_teacher_create_lesson(room_with_standard_capacity,standard_student, not_started_lesson) -> None:
 
     service = LessonService()
 
@@ -57,7 +57,7 @@ def test_only_teacher_create_lesson(room_with_standard_capacity,standard_student
         ]
 )
 
-def test_invalid_lesson_duration(room_with_standard_capacity, standard_teacher, duration_in_minutes, expected_exception):
+def test_invalid_lesson_duration(room_with_standard_capacity, standard_teacher, duration_in_minutes, expected_exception) -> None:
     
     service = LessonService()
     
@@ -85,7 +85,7 @@ def test_invalid_lesson_duration(room_with_standard_capacity, standard_teacher, 
         ]
 )
 
-def test_create_time_overlap_lesson(room_with_standard_capacity,standard_teacher,not_started_lesson, overlap_start_time, overlap_end_time):
+def test_create_time_overlap_lesson(room_with_standard_capacity,standard_teacher,not_started_lesson, overlap_start_time, overlap_end_time) -> None:
 
     #not_started_lesson inizia fra un'ora e finisce fra 2 ore
     existing_lesson = not_started_lesson
@@ -123,7 +123,7 @@ def test_create_time_overlap_lesson(room_with_standard_capacity,standard_teacher
         ]
         
 )
-def test_edge_case_lesson_duration(room_with_standard_capacity,standard_teacher, duration_in_minutes):
+def test_edge_case_lesson_duration(room_with_standard_capacity,standard_teacher, duration_in_minutes) -> None:
 
     edge_start_time = datetime.now() + timedelta(days=1)
     edge_end_time = edge_start_time + timedelta(minutes=duration_in_minutes)
@@ -139,7 +139,7 @@ def test_edge_case_lesson_duration(room_with_standard_capacity,standard_teacher,
     assert created_lesson.teacher_id == edge_lesson.teacher_id
 
 
-def test_create_room_overlap_lesson(standard_teacher,not_started_lesson):
+def test_create_room_overlap_lesson(standard_teacher) -> None:
 
     #stesso prof che crea due lezioni in due stanze diverse 
 
@@ -167,7 +167,7 @@ def test_create_room_overlap_lesson(standard_teacher,not_started_lesson):
     assert existing_lesson.room_id == lesson_1.room_id
     assert len(service.existing_lesson) == 1
 
-def test_success_to_delete_lesson(standard_teacher, room_with_standard_capacity):
+def test_success_to_delete_lesson(standard_teacher, room_with_standard_capacity) -> None:
 
     #un professore ha due lezioni e ne cancella una
     lesson_1_start_time = datetime.now() + timedelta(days=1)
@@ -200,7 +200,7 @@ def test_success_to_delete_lesson(standard_teacher, room_with_standard_capacity)
     assert service.lesson_archive.get_by_id(lesson_id=lesson_2.id) is None
 
 
-def test_delete_not_own_lesson(room_with_standard_capacity):
+def test_delete_not_own_lesson(room_with_standard_capacity) -> None:
 
     #docente 1 non può cancellare una lezione di docente 2, indipendetemente da sovrapposizioni temporali o di aula
 
@@ -216,7 +216,7 @@ def test_delete_not_own_lesson(room_with_standard_capacity):
     with pytest.raises(UnauthorizedDeleteError):
         service.delete(lesson=lesson_1, teacher=teacher_2)
 
-def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capacity, monkeypatch):
+def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capacity, monkeypatch) -> None:
 
     fixed_datetime = datetime(2026,11,8,16,0,0)
 
@@ -239,7 +239,7 @@ def test_fail_to_delete_started_lesson(standard_teacher, room_with_standard_capa
     with pytest.raises(TimeDeleteError):
         service.delete(lesson=current_lesson,teacher=standard_teacher)
 
-def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson):
+def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson) -> None:
 
     service = LessonService([not_started_lesson])
 
@@ -254,14 +254,14 @@ def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_cap
 @given(
         random_lesson_id = st.integers(min_value=1,max_value=3)
 )
-def test_remove_from_empy_lesson_archive(random_lesson_id):
+def test_remove_from_empy_lesson_archive(random_lesson_id) -> None:
 
     empty_lesson_archive = LessonArchive()
 
     empty_lesson_archive.remove(random_lesson_id)
 
 
-def test_init_lesson_archive_with_existing_lesson(not_started_lesson):
+def test_init_lesson_archive_with_existing_lesson(not_started_lesson) -> None:
 
     service = LessonService(existing_lesson=[not_started_lesson])
 
@@ -284,7 +284,7 @@ def test_init_explicit_lesson_archive(not_started_lesson):
         ]
 )
 
-def test_create_adjacent_lesson(room_with_standard_capacity, standard_teacher, next_in_hours, previuos_in_hours, duration_in_hours):
+def test_create_adjacent_lesson(room_with_standard_capacity, standard_teacher, next_in_hours, previuos_in_hours, duration_in_hours) -> None:
 
     lesson_1_start_time = datetime.now()
     lesson_1_end_time = lesson_1_start_time + timedelta(hours=duration_in_hours)
