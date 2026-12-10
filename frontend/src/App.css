@@ -207,24 +207,17 @@
   cursor: not-allowed;
 }
 
-.btn--primary {
+.btn--primary,
+.btn--secondary {
   background-color: var(--unife-primary);
   color: #ffffff;
 }
 
 .btn--primary:hover:not(:disabled),
-.btn--primary:focus-visible:not(:disabled) {
-  background-color: var(--unife-primary-dark);
-}
-
-.btn--secondary {
-  background-color: var(--unife-secondary);
-  color: #ffffff;
-}
-
+.btn--primary:focus-visible:not(:disabled),
 .btn--secondary:hover:not(:disabled),
 .btn--secondary:focus-visible:not(:disabled) {
-  background-color: var(--unife-secondary-hover);
+  background-color: var(--unife-primary-dark);
 }
 
 .btn--outline {
