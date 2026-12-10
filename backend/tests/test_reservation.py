@@ -24,7 +24,7 @@ from backend.services.lesson import LessonArchive
 from backend.services.reservation import BookingService
 
 
-def test_success_booking_to_lesson(not_started_lesson):
+def test_success_booking_to_lesson(not_started_lesson) -> None:
 
     room = Room(id=1,name="Aula5",capacity=50)
 
@@ -49,7 +49,7 @@ def test_success_booking_to_lesson(not_started_lesson):
     assert len(service.reservation) == 2
 
 
-def test_booking_to_full_lesson(not_started_lesson):
+def test_booking_to_full_lesson(not_started_lesson) -> None:
 
     room_without_capacity = Room(id=1,name="Aula3",capacity=2)
 
@@ -72,7 +72,7 @@ def test_booking_to_full_lesson(not_started_lesson):
     assert student_3.id not in service.reservation
 
 
-def test_double_booking_to_lesson(not_started_lesson, room_with_standard_capacity,standard_student, standard_teacher):
+def test_double_booking_to_lesson(not_started_lesson, room_with_standard_capacity,standard_student) -> None:
 
     reservation = Reservation(id=1,student_id=standard_student.id,lesson_id=not_started_lesson.id,created_at=datetime.now())
     service = BookingService([reservation])
@@ -83,7 +83,7 @@ def test_double_booking_to_lesson(not_started_lesson, room_with_standard_capacit
     assert len(service.reservation) == 1
 
 
-def test_booking_to_overlapping_lesson(standard_student,standard_teacher):
+def test_booking_to_overlapping_lesson(standard_student,standard_teacher) -> None:
     #voglio impedire che uno studente si possa iscrivere a due lezioni diverse ma che combaciano con gli orari (stessi orari ma aule diverse)
 
     room_1 = Room(id=1, name="Aula5", capacity=25)
@@ -115,7 +115,7 @@ def test_booking_to_overlapping_lesson(standard_student,standard_teacher):
 
 
 
-def test_teacher_booking_to_lesson(not_started_lesson, room_with_standard_capacity, standard_student):
+def test_teacher_booking_to_lesson(not_started_lesson, room_with_standard_capacity, standard_student) -> None:
 
     teacher = User(id=standard_student.id+1, email="pino.vedi@edu.it", hashed_password="psw", name="Pino", surname="Verdi", role=Role.TEACHER)
 
@@ -125,7 +125,7 @@ def test_teacher_booking_to_lesson(not_started_lesson, room_with_standard_capaci
         service.book(student=teacher, lesson=not_started_lesson, room=room_with_standard_capacity)
 
 
-def test_booking_to_started_lesson(monkeypatch, standard_teacher, standard_student):
+def test_booking_to_started_lesson(monkeypatch, standard_teacher, standard_student) -> None:
 
     room = Room(id=1,name="Aula5",capacity=50)
 
@@ -153,7 +153,7 @@ def test_booking_to_started_lesson(monkeypatch, standard_teacher, standard_stude
         minutes_to_start_time = st.integers(min_value=0,max_value=29)
 )
 
-def test_delete_already_started_lesson(minutes_to_start_time):
+def test_delete_already_started_lesson(minutes_to_start_time) -> None:
 
     future_start_time = datetime.now() + timedelta(minutes=minutes_to_start_time)
     future_end_time = future_start_time + timedelta(hours=2)
@@ -167,7 +167,7 @@ def test_delete_already_started_lesson(minutes_to_start_time):
         service.delete(student_id=student.id,lesson=future_lesson)
 
 
-def test_success_to_delete_reservation(standard_teacher, standard_student, room_with_standard_capacity, monkeypatch):
+def test_success_to_delete_reservation(standard_teacher, standard_student, room_with_standard_capacity, monkeypatch) -> None:
 
     fixed_datetime = datetime(2026,11,14,10,0,0)
         
@@ -190,7 +190,7 @@ def test_success_to_delete_reservation(standard_teacher, standard_student, room_
 
     assert len(service.reservation) == 0
 
-def test_delete_non_existing_reservation(not_started_lesson,standard_student, room_with_standard_capacity):
+def test_delete_non_existing_reservation(not_started_lesson,standard_student, room_with_standard_capacity) -> None:
     
     service = BookingService()
 
@@ -215,7 +215,7 @@ student_strategy = st.builds(
 @given(
     random_students_list = st.lists(student_strategy,min_size=1,max_size=30,unique_by=lambda x: x.id)
 )
-def test_random_bookings_and_cancellations(random_students_list):
+def test_random_bookings_and_cancellations(random_students_list) -> None:
 
     room = Room(id=1,name="Aula4", capacity=50)
 
@@ -240,7 +240,7 @@ def test_random_bookings_and_cancellations(random_students_list):
 @given(
         number_of_attemps = st.integers(min_value=2, max_value=50)
 )
-def test_multiple_double_booking(number_of_attemps):
+def test_multiple_double_booking(number_of_attemps) -> None:
 
     room = Room(id=1,name="Aula4", capacity=50)
 
@@ -261,7 +261,7 @@ def test_multiple_double_booking(number_of_attemps):
     assert len(service.reservation) == 1
 
 
-def test_init_lesson_archive(not_started_lesson):
+def test_init_lesson_archive(not_started_lesson) -> None:
 
     lesson_archive = LessonArchive(lessons=[not_started_lesson])
 
@@ -278,7 +278,7 @@ def test_init_lesson_archive(not_started_lesson):
         ]
 )
 
-def test_booking_to_adjacent_lesson(standard_student, room_with_standard_capacity, monkeypatch, standard_teacher, next_in_hours, previuos_in_hours):
+def test_booking_to_adjacent_lesson(standard_student, room_with_standard_capacity, monkeypatch, standard_teacher, next_in_hours, previuos_in_hours) -> None:
 
     fixed_datetime = datetime(2026,11,14,10,0,0)
     
