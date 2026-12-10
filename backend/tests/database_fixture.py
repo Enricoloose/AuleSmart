@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import datetime, timedelta
 
 import pytest
@@ -8,7 +9,7 @@ from backend.database.models import Role
 
 
 @pytest.fixture
-def standard_student():
+def standard_student() -> Generator[UserDB,None,None]:
     db = TestSessionLocal()
 
     standard_user = UserDB(
@@ -30,7 +31,7 @@ def standard_student():
 
 
 @pytest.fixture()
-def standard_student2():
+def standard_student2() -> Generator[UserDB,None,None]:
     db = TestSessionLocal()
 
     standard_student2 = UserDB(
@@ -52,7 +53,7 @@ def standard_student2():
 
 
 @pytest.fixture
-def standard_teacher():
+def standard_teacher() -> Generator[UserDB,None,None]:
     db = TestSessionLocal()
 
     standard_teacher = UserDB(
@@ -74,7 +75,7 @@ def standard_teacher():
 
 
 @pytest.fixture
-def standard_teacher2():
+def standard_teacher2() -> Generator[UserDB,None,None]:
     db = TestSessionLocal()
 
     standard_teacher2 = UserDB(
@@ -92,37 +93,6 @@ def standard_teacher2():
     finally:
         db.delete(standard_teacher2)
         db.commit()
-        db.close()
-
-
-@pytest.fixture
-def standard_lesson2(standard_teacher2, no_capacity_room):
-    db = TestSessionLocal()
-
-    start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
-    end_time = start_time + timedelta(hours=2)
-
-    lesson = LessonDB(
-        name="TestLesson",
-        start_time=start_time,
-        end_time=end_time,
-        teacher_id=standard_teacher2.id,
-        room_id=no_capacity_room.id,
-    )
-    db.add(lesson)
-    db.commit()
-    db.refresh(lesson)
-    lesson_id = lesson.id
-    try:
-        yield lesson
-    finally:
-        db.expunge_all()
-        db.rollback()
-        db.expunge_all()
-        existing = db.get(LessonDB, lesson_id)
-        if existing is not None:
-            db.delete(existing)
-            db.commit()
         db.close()
 
 
@@ -186,7 +156,7 @@ def standard_room_2():
 
 
 @pytest.fixture
-def standard_lesson(standard_teacher, standard_room):
+def standard_lesson(standard_teacher, standard_room) -> Generator[LessonDB,None,None]:
     db = TestSessionLocal()
 
     start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
@@ -215,9 +185,38 @@ def standard_lesson(standard_teacher, standard_room):
             db.commit()
         db.close()
 
+@pytest.fixture
+def standard_lesson2(standard_teacher2, no_capacity_room) -> Generator[LessonDB,None,None]:
+    db = TestSessionLocal()
+
+    start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
+    end_time = start_time + timedelta(hours=2)
+
+    lesson = LessonDB(
+        name="TestLesson",
+        start_time=start_time,
+        end_time=end_time,
+        teacher_id=standard_teacher2.id,
+        room_id=no_capacity_room.id,
+    )
+    db.add(lesson)
+    db.commit()
+    db.refresh(lesson)
+    lesson_id = lesson.id
+    try:
+        yield lesson
+    finally:
+        db.expunge_all()
+        db.rollback()
+        db.expunge_all()
+        existing = db.get(LessonDB, lesson_id)
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+        db.close()
 
 @pytest.fixture
-def expired_lesson(standard_teacher, standard_room):
+def expired_lesson(standard_teacher, standard_room) -> Generator[LessonDB,None,None]:
     db = TestSessionLocal()
 
     expired_start_time = (datetime.now() - timedelta(days=1)).replace(microsecond=0)
@@ -248,7 +247,7 @@ def expired_lesson(standard_teacher, standard_room):
 
 
 @pytest.fixture
-def standard_reservation(standard_student, standard_lesson):
+def standard_reservation(standard_student, standard_lesson) -> Generator[ReservationDB,None,None]:
     db = TestSessionLocal()
     reservation = ReservationDB(
         student_id=standard_student.id,
