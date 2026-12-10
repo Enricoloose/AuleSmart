@@ -1,0 +1,11 @@
+services:
+  backend:
+    build: ./backend
+    network_mode: host
+    env_file:
+      - ./backend/src/backend/.env
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
