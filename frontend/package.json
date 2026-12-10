@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "rolldown src/lib/dateUtils.test.ts --platform node --format esm --external node:assert/strict --external node:test --file /tmp/aulesmart-dateUtils.test.mjs && node --test /tmp/aulesmart-dateUtils.test.mjs"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-router": "^1.171.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
