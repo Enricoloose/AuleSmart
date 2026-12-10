@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 
+from backend.database.models import Lesson, Role, User
 from backend.exceptions.booking_exceptions import UnauthorizedRoleError
 from backend.exceptions.lesson_exceptions import (
     LessonNotFoundError,
@@ -10,7 +11,6 @@ from backend.exceptions.lesson_exceptions import (
     TimeDeleteError,
     UnauthorizedDeleteError,
 )
-from backend.database.models import Lesson, Role, User
 
 MAX_LESSON_DURATION = timedelta(hours=2,minutes=30)
 MIN_LESSON_DURATION = timedelta(hours=1)

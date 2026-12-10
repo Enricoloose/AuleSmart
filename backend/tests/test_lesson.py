@@ -10,6 +10,7 @@ from common_fixture import (
 from hypothesis import given
 from hypothesis import strategies as st
 
+from backend.database.models import Lesson, Role, Room, User
 from backend.exceptions.booking_exceptions import UnauthorizedRoleError
 from backend.exceptions.lesson_exceptions import (
     LessonNotFoundError,
@@ -21,7 +22,6 @@ from backend.exceptions.lesson_exceptions import (
     UnauthorizedDeleteError,
 )
 from backend.services.lesson import LessonArchive, LessonService
-from backend.database.models import Lesson, Role, Room, User
 
 
 def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson):

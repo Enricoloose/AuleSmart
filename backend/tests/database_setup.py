@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from backend.database.database_setup import get_database
 from backend.api.endpoint import app
+from backend.database.database_setup import get_database
 
 load_dotenv()
 

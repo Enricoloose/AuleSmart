@@ -10,6 +10,7 @@ from common_fixture import (
 from hypothesis import given
 from hypothesis import strategies as st
 
+from backend.database.models import Lesson, Reservation, Role, Room, User
 from backend.exceptions.booking_exceptions import (
     DeleteReservationError,
     DoubleBookingError,
@@ -20,7 +21,6 @@ from backend.exceptions.booking_exceptions import (
 )
 from backend.exceptions.lesson_exceptions import OverLappingTimeLesson
 from backend.services.lesson import LessonArchive
-from backend.database.models import Lesson, Reservation, Role, Room, User
 from backend.services.reservation import BookingService
 
 
