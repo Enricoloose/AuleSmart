@@ -1,0 +1,105 @@
+#unife-header {
+  width: 100%;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+#unife-header .unife-header-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+#portal-logo {
+  display: inline-flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  text-decoration: none;
+  color: var(--unife-primary);
+}
+
+#portal-logo:hover,
+#portal-logo:focus {
+  text-decoration: none;
+}
+
+#portal-logo img {
+  max-width: 90px;
+  max-height: 90px;
+  margin-right: 1rem;
+  display: block;
+}
+
+#portal-logo span {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.05em;
+  color: var(--unife-primary-logo);
+  text-align: left;
+}
+
+#unife-header-social {
+  margin: 0;
+}
+
+#unife-header-social ul.social-links {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+#unife-header-social ul.social-links li {
+  display: block;
+  padding: 0.25em;
+}
+
+#unife-header-social ul.social-links li a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  background-color: var(--unife-primary);
+  border-radius: 50%;
+  color: #ffffff;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+#unife-header-social ul.social-links li a:hover,
+#unife-header-social ul.social-links li a:focus {
+  background-color: var(--unife-secondary-hover);
+  color: #ffffff;
+}
+
+#unife-header-social ul.social-links li a svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+#unife-header-social .sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: 640px) {
+  #unife-header .unife-header-container {
+    flex-direction: column;
+    align-items: center;
+  }
+}

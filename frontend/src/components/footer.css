@@ -1,0 +1,111 @@
+#unife-footer {
+  width: 100%;
+  padding: 35px 0 30px;
+  background-color: var(--unife-footer-bg);
+  color: var(--unife-footer-color);
+  text-align: left;
+  margin-top: auto;
+}
+
+#unife-footer .unife-footer-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+#unife-footer .unife-footer-columns {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+#unife-footer .unife-footer-columns > div {
+  flex: 1 1 260px;
+  padding: 0 15px;
+}
+
+#unife-footer h4 {
+  margin: 0.5rem 0 1.4rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--unife-footer-color);
+  letter-spacing: 0.02em;
+}
+
+#unife-footer p {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+#unife-footer a {
+  color: var(--unife-footer-color);
+  text-decoration: underline;
+  transition: color 0.15s ease;
+}
+
+#unife-footer a:hover,
+#unife-footer a:focus {
+  color: var(--unife-footer-link-hover);
+}
+
+#unife-footer a#footer-logo {
+  display: inline-flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  text-decoration: none;
+}
+
+#unife-footer a#footer-logo:hover,
+#unife-footer a#footer-logo:focus {
+  color: var(--unife-footer-color);
+  text-decoration: none;
+}
+
+#unife-footer a#footer-logo img {
+  max-width: 80px;
+  max-height: 80px;
+  margin-right: 1rem;
+  display: block;
+}
+
+#unife-footer a#footer-logo span {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.1em;
+}
+
+#unife-footer #unife-footer-links ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+#unife-footer #unife-footer-links li {
+  margin-bottom: 0.25rem;
+}
+
+#unife-footer hr {
+  border: 0;
+  border-top: 1px solid rgba(216, 216, 216, 0.4);
+  margin: 24px 15px 16px;
+}
+
+#unife-footer #unife-footer-credits {
+  padding: 0 15px;
+  font-size: 0.85em;
+}
+
+@media (max-width: 768px) {
+  #unife-footer .unife-footer-columns {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #unife-footer .unife-footer-columns > div {
+    flex: 1 1 auto;
+    padding: 10px 15px;
+  }
+}
