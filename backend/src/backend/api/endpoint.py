@@ -1,10 +1,27 @@
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import or_, select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from backend.api.mappers import (
+    lesson_to_domain,
+    reservation_to_domain,
+    room_to_domain,
+    to_naive_local,
+    user_to_domain,
+)
+from backend.api.schemas import (
+    LessonCreate,
+    LessonResponse,
+    ReservationCreate,
+    ReservationResponse,
+    RoomResponse,
+    UserResponse,
+)
 from backend.database.database_model import LessonDB, ReservationDB, RoomDB, UserDB
 from backend.database.database_setup import get_database
+from backend.database.models import Lesson, Role
 from backend.exceptions.booking_exceptions import (
     DeleteReservationError,
     DoubleBookingError,
@@ -23,25 +40,17 @@ from backend.exceptions.lesson_exceptions import (
     UnauthorizedDeleteError,
 )
 from backend.services.lesson import LessonArchive, LessonService
-from backend.api.mappers import (
-    lesson_to_domain,
-    reservation_to_domain,
-    room_to_domain,
-    to_naive_local,
-    user_to_domain,
-)
-from backend.database.models import Lesson, Role
 from backend.services.reservation import BookingService
-from backend.api.schemas import (
-    LessonCreate,
-    LessonResponse,
-    ReservationCreate,
-    ReservationResponse,
-    RoomResponse,
-    UserResponse,
-)
 
 app = FastAPI(title="AuleSmart API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    allow_origins=["*"]
+)
 
 
 @app.get("/health", tags=["Health"])
