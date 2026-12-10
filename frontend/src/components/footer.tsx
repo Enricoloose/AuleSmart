@@ -25,9 +25,9 @@ export default function Footer() {
             </a>
           </div>
 
-          <div id="unife-footer-contacts">1
+          <div id="unife-footer-contacts">
             <h4>
-              <a href="https://www.unife.it/it/contatti">Contatti</a>
+              <a>Contatti</a>
             </h4>
             <p>Tel. +39 0532 293111</p>
             <p>Fax. +39 0532 293031</p>

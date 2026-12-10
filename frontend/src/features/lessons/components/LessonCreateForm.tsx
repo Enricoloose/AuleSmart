@@ -107,7 +107,7 @@ export const LessonCreateForm: React.FC<LessonCreateFormProps> = ({
     <form className="booking-form" onSubmit={handleSubmit} noValidate>
       <div className="booking-form__grid">
         <label className="field field--wide">
-          <span className="field__label">Nome corso / lezione</span>
+          <span className="field__label">Nome lezione</span>
           <input
             type="text"
             className="field__input"
@@ -115,7 +115,7 @@ export const LessonCreateForm: React.FC<LessonCreateFormProps> = ({
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Es. Ingegneria del Software — Modulo A"
+            placeholder="Nome della lezione"
           />
         </label>
 

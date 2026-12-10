@@ -164,13 +164,13 @@ export const StudentLessonsPage: React.FC = () => {
 
       <section className="filter-bar" aria-label="Filtra lezioni">
         <label className="field">
-          <span className="field__label">Cerca corso, docente o aula</span>
+          <span className="field__label">Corsi</span>
           <input
             type="search"
             className="field__input"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Es. Algoritmi, Aula 5..."
+            placeholder="Cerca corso"
           />
         </label>
 
