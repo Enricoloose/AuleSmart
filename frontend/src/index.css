@@ -7,11 +7,19 @@
   --unife-secondary: #00819f;
   --unife-secondary-hover: #00586c;
   --unife-text: #1d1d1b;
+  --unife-text-muted: #525866;
   --unife-bg: #ffffff;
   --unife-gray-light: #eff0f4;
+  --unife-border: #e5e7eb;
   --unife-footer-bg: #202c4a;
   --unife-footer-color: #ffffff;
   --unife-footer-link-hover: #bfbfbf;
+  --unife-danger: #b42318;
+  --unife-danger-bg: #fef3f2;
+  --unife-success: #166534;
+  --unife-success-bg: #f0fdf4;
+  --unife-warning: #92400e;
+  --unife-warning-bg: #fffbeb;
 }
 
 *,
