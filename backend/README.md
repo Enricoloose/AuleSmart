@@ -20,11 +20,14 @@ Copia il file delle variabili d'ambiente src/backend/.env.example contiene delle
 Per eseguire i test sulle logiche di dominio:
 * uv run pytest
 
-Per visualizzare la copertura dei branch
+Per visualizzare la copertura dei branch:
 * uv run coverage run -m pytest
 
-Per visualizzare il report di pytest
+Per visualizzare il report di pytest:
 * uv run coverage report -m
+
+Per avviare il server backend:
+* uv run uvicorn backend.api.endpoint:app
 
 
 
