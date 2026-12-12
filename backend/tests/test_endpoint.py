@@ -503,6 +503,15 @@ def test_get_list_reservation_by_id(standard_reservation):
     assert data_get_list_reservation_by_id_response["lesson_id"] == standard_reservation.lesson_id
     assert data_get_list_reservation_by_id_response["created_at"] is not None
 
+def test_get_non_existing_reservation_by_id():
+
+    not_existing_reservation_id = -999
+
+    get_list_reservation_by_id_response = client.get(f"/reservations/{not_existing_reservation_id}")
+
+    assert get_list_reservation_by_id_response.status_code == 404
+    assert get_list_reservation_by_id_response.json()["detail"] == 'Prenotazione non trovata'
+
 
 def test_create_reservation(standard_student, standard_lesson):
 
