@@ -307,6 +307,35 @@ def test_booking_to_adjacent_lesson(standard_student, room_with_standard_capacit
     assert len(service.reservation) == 2
     
 
+@given(
+    random_students_list = st.lists(student_strategy,min_size=1,max_size=100,unique_by=lambda x: x.id),
+    room_capacity = st.integers(min_value=1, max_value=50)
+)
+def test_avoid_overbooking(random_students_list, room_capacity) -> None:
+
+    room = Room(id=1,name="Aula5",capacity=room_capacity)
+
+    teacher = User(id=1, email="pino.vedi@edu.it", hashed_password="psw", name="Pino", surname="Verdi", role=Role.TEACHER)
+
+    lesson_start_time = datetime.now() + timedelta(hours=1)
+    lesson_end_time = lesson_start_time + timedelta(hours=2)
+    lesson = Lesson(id=1,name="Deep Learning", start_time=lesson_start_time, end_time=lesson_end_time,teacher_id=teacher.id,room_id=room.id)
+
+    service = BookingService()
+
+    booking_counter = 0
+
+    for student in random_students_list:
+        if (booking_counter < room_capacity):
+            booking_counter += 1
+            service.book(student=student, lesson=lesson, room=room)
+        else:
+            with pytest.raises(OverbookingError):
+                service.book(student=student, lesson=lesson, room=room)
+
+    assert len(service.reservation) <= room_capacity
+    assert booking_counter <= room_capacity
+
 
 
     
