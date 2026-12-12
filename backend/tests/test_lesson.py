@@ -21,8 +21,12 @@ from backend.exceptions.lesson_exceptions import (
     TimeDeleteError,
     UnauthorizedDeleteError,
 )
-from backend.services.lesson import LessonArchive, LessonService
-from backend.services.lesson import MIN_LESSON_DURATION, MAX_LESSON_DURATION
+from backend.services.lesson import (
+    MAX_LESSON_DURATION,
+    MIN_LESSON_DURATION,
+    LessonArchive,
+    LessonService,
+)
 
 
 def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson) -> None:
@@ -63,8 +67,8 @@ def test_invalid_lesson_duration(duration_in_minutes) -> None:
 
     service = LessonService()
 
-    integer_min_lesson_duration = int(((MIN_LESSON_DURATION.total_seconds())/60))
-    integer_max_lesson_duration = int(((MAX_LESSON_DURATION.total_seconds())/60))
+    integer_min_lesson_duration = int((MIN_LESSON_DURATION.total_seconds())/60)
+    integer_max_lesson_duration = int((MAX_LESSON_DURATION.total_seconds())/60)
 
 
     if (duration_in_minutes < integer_min_lesson_duration):
