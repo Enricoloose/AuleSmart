@@ -87,11 +87,22 @@ def test_get_user_by_id(standard_student):
     assert "hashed_password" not in data_get_user_by_id_response
 
 
+def test_get_non_existing_user_by_id():
+
+    not_existing_user_id = -999
+
+    get_user_by_id_response = client.get(f"/users/{not_existing_user_id}")
+
+    assert get_user_by_id_response.status_code == 404
+    assert get_user_by_id_response.json()["detail"] == 'Utente non trovato'
+
+
 def test_get_room():
 
     get_room_response = client.get("/rooms")
 
     assert get_room_response.status_code == 200
+
 
 def test_get_room_by_id(standard_room):
 
