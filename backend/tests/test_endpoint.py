@@ -420,7 +420,14 @@ def test_delete_not_existing_lesson(standard_teacher):
     assert delete_lesson_response.status_code == 404
     assert delete_lesson_response.json()["detail"] == 'Lezione non trovata'
 
+def test_not_existing_teacher_delete_lesson(standard_lesson):
 
+    not_existing_teacher_id = -999
+
+    delete_lesson_response = client.delete(f"/lessons/{standard_lesson.id}", params={"teacher_id":not_existing_teacher_id})
+    
+    assert delete_lesson_response.status_code == 404
+    assert delete_lesson_response.json()["detail"] == 'Docente non trovato'
 
 def test_delete_not_own_lesson(standard_teacher,standard_teacher2,standard_room):
 
