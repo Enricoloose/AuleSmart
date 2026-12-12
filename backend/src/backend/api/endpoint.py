@@ -340,8 +340,6 @@ def delete_reservation(
         )
 
     lesson_db = db.get(LessonDB, reservation_db.lesson_id)
-    if lesson_db is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lezione non trovata")
 
     service = BookingService(reservation=[reservation_to_domain(reservation_db)])
 
@@ -352,8 +350,6 @@ def delete_reservation(
         )
     except DeleteReservationError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
-    except ReservationNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
     db.delete(reservation_db)
     db.commit()
