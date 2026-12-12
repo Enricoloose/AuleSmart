@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 import pytest
 from database_fixture import *
 from database_setup import TestSessionLocal, client
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 ROLE_STUDENT_STRING = "STUDENT"
 ROLE_TEACHER_STRING = "TEACHER"
@@ -14,6 +16,17 @@ def test_healt_check():
 
     assert healt_check_response.status_code == 200
     assert healt_check_response.json() == "Server is running"
+
+def test_fail_health_check(monkeypatch):
+    def broken_execute(self, *args, **kwargs):
+        raise SQLAlchemyError("Connessione rifiutata")
+
+    monkeypatch.setattr(Session, "execute", broken_execute)
+
+    health_check_response = client.get("/health")
+
+    assert health_check_response.status_code == 500
+    assert health_check_response.json()["detail"] == 'Errore connessione DB: Connessione rifiutata'
 
 
 def test_get_empty_list_users():
