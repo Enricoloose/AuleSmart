@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from database_fixture import *
@@ -166,6 +166,31 @@ def test_success_create_lesson(standard_teacher, standard_room):
     assert data_create_lesson_response["teacher_id"] == standard_teacher.id
     assert data_create_lesson_response["room_id"] == standard_room.id
 
+def test_create_lesson_with_timezone(standard_teacher, standard_room):
+    
+    test_lesson_start_time = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(microsecond=0)
+    test_lesson_end_time = test_lesson_start_time + timedelta(hours=2)
+
+    payload = {
+        "name": "TestLessonTimezone",
+        "start_time": test_lesson_start_time.isoformat(),
+        "end_time": test_lesson_end_time.isoformat(),
+        "teacher_id": standard_teacher.id,
+        "room_id": standard_room.id,
+    }
+
+    create_lesson_response = client.post("/lessons", json=payload)
+    data_create_lesson_response = create_lesson_response.json()
+
+    timezone_test_lesson_start_time = test_lesson_start_time.astimezone().replace(tzinfo=None)
+    timezone_test_lesson_end_time = test_lesson_end_time.astimezone().replace(tzinfo=None)
+
+    assert create_lesson_response.status_code == 201
+    assert data_create_lesson_response["id"] is not None
+    assert data_create_lesson_response["start_time"] == timezone_test_lesson_start_time.isoformat()
+    assert data_create_lesson_response["end_time"] == timezone_test_lesson_end_time.isoformat()
+    assert data_create_lesson_response["teacher_id"] == standard_teacher.id
+    assert data_create_lesson_response["room_id"] == standard_room.id
 
 def test_not_existing_teacher_create_lesson(standard_room):
 
