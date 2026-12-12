@@ -130,6 +130,17 @@ def test_get_lesson():
 
     assert get_lesson_response.status_code == 200
 
+def test_get_lesson_by_with_parameters(standard_lesson):
+
+    get_lesson_response = client.get("/lessons",params={"teacher_id": standard_lesson.teacher_id,"room_id": standard_lesson.room_id,},)
+    data_get_lesson_response = get_lesson_response.json()
+
+    assert get_lesson_response.status_code == 200
+    assert len(data_get_lesson_response) == 1
+    assert data_get_lesson_response[0]["id"] == standard_lesson.id
+    assert data_get_lesson_response[0]["teacher_id"] == standard_lesson.teacher_id
+    assert data_get_lesson_response[0]["room_id"] == standard_lesson.room_id
+
 def test_success_create_lesson(standard_teacher, standard_room):
 
     #microseconds 0 perche MySQl toglie i microsecondi
