@@ -114,6 +114,16 @@ def test_get_room_by_id(standard_room):
     assert data_get_room_by_id_response["id"] == standard_room.id
     assert data_get_room_by_id_response["capacity"] == standard_room.capacity
 
+def test_get_non_existing_room_by_id():
+
+    not_existing_room_id = -999
+    
+    get_room_by_id_response = client.get(f"/rooms/{not_existing_room_id}")
+    
+    assert get_room_by_id_response.status_code == 404
+    assert get_room_by_id_response.json()["detail"] == "Aula non trovata"
+
+
 def test_get_lesson():
 
     get_lesson_response = client.get("/lessons")
