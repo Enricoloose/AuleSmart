@@ -210,8 +210,6 @@ def delete_lesson(lesson_id: int, teacher_id: int, db: Session = Depends(get_dat
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e)) from e
     except TimeDeleteError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
-    except LessonNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
     db.delete(lesson_db)
     db.commit()
