@@ -3,7 +3,7 @@ services:
     build: ./backend
     network_mode: host
     env_file:
-      - ./backend/src/backend/.env
+      - ./backend/.env
 
   frontend:
     build: ./frontend
