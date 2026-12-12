@@ -22,6 +22,7 @@ from backend.exceptions.lesson_exceptions import (
     UnauthorizedDeleteError,
 )
 from backend.services.lesson import LessonArchive, LessonService
+from backend.services.lesson import MIN_LESSON_DURATION, MAX_LESSON_DURATION
 
 
 def test_success_to_create_lesson(standard_teacher,room_with_standard_capacity,not_started_lesson) -> None:
@@ -47,29 +48,38 @@ def test_only_teacher_create_lesson(room_with_standard_capacity,standard_student
 
     assert len(service.existing_lesson) == 0
 
-@pytest.mark.parametrize(
-        "duration_in_minutes, expected_exception",
-        [
-            (0,MinDurationLessonError),
-            (-15,MinDurationLessonError),
-            (151,MaxDurationLessonError),
-            (250, MaxDurationLessonError),
-        ]
+@given(
+        duration_in_minutes = st.integers(min_value=-360, max_value=420)
 )
+def test_invalid_lesson_duration(duration_in_minutes) -> None:
 
-def test_invalid_lesson_duration(room_with_standard_capacity, standard_teacher, duration_in_minutes, expected_exception) -> None:
+    room = Room(id=1, name="Aula5", capacity=30)
+    teacher = User(id=1, email="pino.vedi@edu.it", hashed_password="psw", name="Pino", surname="Verdi", role=Role.TEACHER)
     
+    lesson_start_time = datetime.now()
+    lesson_end_time = lesson_start_time + timedelta(minutes=duration_in_minutes)
+
+    lesson = Lesson(1,"Deep Learning", start_time=lesson_start_time, end_time=lesson_end_time, teacher_id=teacher.id, room_id=room.id)
+
     service = LessonService()
+
+    integer_min_lesson_duration = int(((MIN_LESSON_DURATION.total_seconds())/60))
+    integer_max_lesson_duration = int(((MAX_LESSON_DURATION.total_seconds())/60))
+
+
+    if (duration_in_minutes < integer_min_lesson_duration):
+        with pytest.raises(MinDurationLessonError):
+            service.create(teacher=teacher, lesson=lesson, room_id=lesson.room_id)
+        assert len(service.existing_lesson) == 0
+    elif (duration_in_minutes > integer_max_lesson_duration):
+        with pytest.raises(MaxDurationLessonError):
+            service.create(teacher=teacher, lesson=lesson, room_id=lesson.room_id)
+        assert len(service.existing_lesson) == 0
+    else:
+        service.create(teacher=teacher, lesson=lesson, room_id=lesson.room_id)
+        assert len(service.existing_lesson) == 1
+
     
-    start_time = datetime.now()
-    end_time = start_time + timedelta(minutes=duration_in_minutes)
-
-    invalid_time_lesson = Lesson(1,"Deep Learning", start_time=start_time, end_time=end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
-
-    with pytest.raises(expected_exception):
-        service.create(teacher=standard_teacher, lesson=invalid_time_lesson, room_id=room_with_standard_capacity.id)
-
-    assert len(service.existing_lesson) == 0
 
 @pytest.mark.parametrize(
         "overlap_start_time, overlap_end_time",
@@ -252,7 +262,7 @@ def test_fail_delete_not_existing_lesson(standard_teacher,room_with_standard_cap
 
 
 @given(
-        random_lesson_id = st.integers(min_value=1,max_value=3)
+    random_lesson_id = st.integers(min_value=1,max_value=3)
 )
 def test_remove_from_empy_lesson_archive(random_lesson_id) -> None:
 
@@ -308,3 +318,5 @@ def test_create_adjacent_lesson(room_with_standard_capacity, standard_teacher, n
     assert service.lesson_archive.get_by_id(lesson_1.id) == lesson_1
     assert service.lesson_archive.get_by_id(lesson_2.id) == lesson_2
     assert len(service.existing_lesson) == 2
+
+
