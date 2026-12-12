@@ -260,8 +260,6 @@ def create_reservation(payload: ReservationCreate, db: Session = Depends(get_dat
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lezione non trovata")
 
     room_db = db.get(RoomDB, lesson_db.room_id)
-    if room_db is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aula non trovata")
 
     relevant_reservations_db = db.scalars(
         select(ReservationDB).where(
