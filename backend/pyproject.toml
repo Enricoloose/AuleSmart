@@ -49,3 +49,7 @@ do_not_mutate = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*.py" = ["F401", "F811",]
 "src/backend/**/*.py" = ["B008"]
+
+[tool.coverage.run]
+source = ["src/backend"]
+omit = ["src/backend/database/database_setup.py"]

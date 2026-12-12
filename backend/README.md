@@ -21,6 +21,10 @@ Per eseguire i test sulle logiche di dominio:
 * uv run pytest
 
 Per visualizzare la copertura dei branch
-* uv run coverage run -m report
+* uv run coverage run -m pytest
+
+Per visualizzare il report di pytest
+* uv run coverage report -m
+
 
 
