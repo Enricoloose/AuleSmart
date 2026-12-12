@@ -513,6 +513,18 @@ def test_get_non_existing_reservation_by_id():
     assert get_list_reservation_by_id_response.json()["detail"] == 'Prenotazione non trovata'
 
 
+def test_get_reservation_with_parameters(standard_reservation):
+
+    get_reservation_response = client.get("/reservations",params={"student_id": standard_reservation.student_id,"lesson_id": standard_reservation.lesson_id,},)
+    data_get_reservation_response = get_reservation_response.json()
+
+    assert get_reservation_response.status_code == 200
+    assert data_get_reservation_response[0]["id"] == standard_reservation.id
+    assert data_get_reservation_response[0]["student_id"] == standard_reservation.student_id
+    assert data_get_reservation_response[0]["lesson_id"] == standard_reservation.lesson_id
+
+
+
 def test_create_reservation(standard_student, standard_lesson):
 
     payload = {
