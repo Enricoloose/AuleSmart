@@ -7,6 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.api.endpoint import app
+from backend.database.database_model import Base
 from backend.database.database_setup import get_database
 
 load_dotenv()
@@ -30,3 +31,5 @@ def override_get_database():
         db.close()
 
 app.dependency_overrides[get_database] = override_get_database
+
+Base.metadata.create_all(bind=engine)
