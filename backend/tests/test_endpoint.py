@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 from database_fixture import *
@@ -168,7 +168,7 @@ def test_success_create_lesson(standard_teacher, standard_room):
 
 def test_create_lesson_with_timezone(standard_teacher, standard_room):
     
-    test_lesson_start_time = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(microsecond=0)
+    test_lesson_start_time = (datetime.now(UTC) + timedelta(hours=1)).replace(microsecond=0)
     test_lesson_end_time = test_lesson_start_time + timedelta(hours=2)
 
     payload = {
