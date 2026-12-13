@@ -70,4 +70,3 @@ cp backend/src/backend/.env.example backend/src/backend/.env
 docker compose up --build
 ```
 
-
