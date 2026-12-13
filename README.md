@@ -65,7 +65,7 @@ Il frontend sviluppato con React comunica con il backend attraverso gli endpoint
 ```bash
 git clone https://github.com/Enricoloose/AuleSmart.git
 cd AuleSmart
-cp backend/src/backend/.env.example backend/src/backend/.env
+cp backend/.env.example backend/.env
 docker compose up --build
 ```
 
