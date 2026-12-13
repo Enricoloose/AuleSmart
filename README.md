@@ -56,4 +56,17 @@ Il frontend sviluppato con React comunica con il backend attraverso gli endpoint
 * React + Vite utilizzato come framework per il frontend
 * npm come package manager
 
+## Requisiti per l'avvio
+* Docker
+* Rinominare il file backend/src/backend/.env.example in backend/src/backend/.env inserendo le credenziali di MySQL
+* MySQL Server
+
+## Quick Start
+```bash
+git clone https://github.com/Enricoloose/AuleSmart.git
+cd AuleSmart
+cp backend/src/backend/.env.example backend/src/backend/.env 
+docker compose up --build
+```
+
 
