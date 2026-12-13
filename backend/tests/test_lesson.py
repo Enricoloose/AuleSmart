@@ -88,20 +88,15 @@ def test_invalid_lesson_duration(duration_in_minutes) -> None:
 @pytest.mark.parametrize(
         "overlap_start_time, overlap_end_time",
         [
-            #la seconda lezione inizia prima ma finisce durante
             (-30,60),
-            #la seconda inizia durante ma finisce dopo
             (30,120),
-            #inzia e finisce durante la lezione
             (0,60),
-            #stessi orari
             (0,120)
         ]
 )
 
 def test_create_time_overlap_lesson(room_with_standard_capacity,standard_teacher,not_started_lesson, overlap_start_time, overlap_end_time) -> None:
 
-    #not_started_lesson inizia fra un'ora e finisce fra 2 ore
     existing_lesson = not_started_lesson
 
     service = LessonService()
@@ -155,7 +150,6 @@ def test_edge_case_lesson_duration(room_with_standard_capacity,standard_teacher,
 
 def test_create_room_overlap_lesson(standard_teacher) -> None:
 
-    #stesso prof che crea due lezioni in due stanze diverse 
 
     room_1 = Room(id=1,name="Aula5",capacity=50)
     room_2 = Room(id=2,name="Aula3",capacity=30)
@@ -183,7 +177,6 @@ def test_create_room_overlap_lesson(standard_teacher) -> None:
 
 def test_success_to_delete_lesson(standard_teacher, room_with_standard_capacity) -> None:
 
-    #un professore ha due lezioni e ne cancella una
     lesson_1_start_time = datetime.now() + timedelta(days=1)
     lesson_2_end_time = lesson_1_start_time + timedelta(hours=2)
 
@@ -210,13 +203,11 @@ def test_success_to_delete_lesson(standard_teacher, room_with_standard_capacity)
     assert existing_lesson.teacher_id == lesson_1.teacher_id
     assert existing_lesson.room_id == lesson_1.room_id
     assert len(service.existing_lesson) == 1
-    #facevo solo l'assert sulla le lezioni esistenti, ma non controllo se su lesson archive la lezione non ce
     assert service.lesson_archive.get_by_id(lesson_id=lesson_2.id) is None
 
 
 def test_delete_not_own_lesson(room_with_standard_capacity) -> None:
 
-    #docente 1 non può cancellare una lezione di docente 2, indipendetemente da sovrapposizioni temporali o di aula
 
     teacher_1 = User(id=1,email="prova1@gmail.com",hashed_password="psw1",name="Enrico",surname="Danieli",role=Role.TEACHER)
     teacher_2 = User(id=2,email="prova2@gmail.com",hashed_password="psw2",name="Mario",surname="Rossi",role=Role.TEACHER)
@@ -305,8 +296,6 @@ def test_create_adjacent_lesson(room_with_standard_capacity, standard_teacher, n
 
     lesson_1 = Lesson(id=1,name="Deep Learning",start_time=lesson_1_start_time, end_time=lesson_1_end_time, teacher_id=standard_teacher.id, room_id=room_with_standard_capacity.id)
 
-    #con next_in_hours -> lez1 finisce quando inizia lez2
-    #con previuso_in_hours -> lez1 inzia quando finisce lez2
     lesson_2_start_time = lesson_1_start_time + timedelta(hours=next_in_hours)
     lesson_2_end_time = lesson_1_start_time + timedelta(hours=previuos_in_hours)
     

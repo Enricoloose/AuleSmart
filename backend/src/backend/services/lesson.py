@@ -15,7 +15,7 @@ from backend.exceptions.lesson_exceptions import (
 MAX_LESSON_DURATION = timedelta(hours=2,minutes=30)
 MIN_LESSON_DURATION = timedelta(hours=1)
 
-#usato solo come catalogo
+
 class LessonArchive:
     def __init__(self, lessons: list[Lesson] | None = None) -> None:
         self.lessons = {l.id: l for l in (lessons or [])}
@@ -29,7 +29,7 @@ class LessonArchive:
     def remove(self,lesson_id : int) -> None:
         self.lessons.pop(lesson_id,None)
 
-#gestisce le lezione per tutte le aule, così posso fare il confronto se un docente prenota contemporanemente due aule
+
 class LessonService:
     def __init__(self, existing_lesson: list[Lesson] | None = None, lesson_archive : LessonArchive | None = None) -> None:
         self.existing_lesson = existing_lesson if existing_lesson is not None else []

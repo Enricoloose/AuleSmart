@@ -143,7 +143,7 @@ def test_get_lesson_by_with_parameters(standard_lesson):
 
 def test_success_create_lesson(standard_teacher, standard_room):
 
-    #microseconds 0 perche MySQl toglie i microsecondi
+    
     test_lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
     test_lesson_end_time = test_lesson_start_time + timedelta(hours=2)
 
@@ -196,7 +196,6 @@ def test_not_existing_teacher_create_lesson(standard_room):
 
     not_existing_teacher_id = -999
 
-    #microseconds 0 perche MySQl toglie i microsecondi
     test_lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
     test_lesson_end_time = test_lesson_start_time + timedelta(hours=2)
 
@@ -216,7 +215,6 @@ def test_not_existing_teacher_create_lesson(standard_room):
 
 def test_student_create_lesson(standard_room, standard_student):
 
-    #microseconds 0 perche MySQl toglie i microsecondi
     test_lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
     test_lesson_end_time = test_lesson_start_time + timedelta(hours=2)
 
@@ -239,7 +237,6 @@ def test_create_lesson_not_existing_room(standard_teacher):
 
     not_existing_room_id = -999
 
-    #microseconds 0 perche MySQl toglie i microsecondi
     test_lesson_start_time = (datetime.now() + timedelta(hours=1)).replace(microsecond=0)
     test_lesson_end_time = test_lesson_start_time + timedelta(hours=2)
 
@@ -259,13 +256,9 @@ def test_create_lesson_not_existing_room(standard_teacher):
 @pytest.mark.parametrize(
         "overlap_start_time, overlap_end_time",
         [
-            #la seconda lezione inizia prima ma finisce durante
             (-30,60),
-            #la seconda inizia durante ma finisce dopo
             (30,120),
-            #inzia e finisce durante la lezione
             (0,60),
-            #stessi orari
             (0,120)
         ]
 )

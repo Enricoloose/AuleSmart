@@ -65,6 +65,5 @@ class ReservationDB(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
 
     __table_args__ = (
-       #impedisco il double booking direttamente a livello di database
         UniqueConstraint('lesson_id', 'student_id', name='uq_lesson_student'),
     )
