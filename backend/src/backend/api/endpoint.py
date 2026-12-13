@@ -33,11 +33,9 @@ from backend.exceptions.booking_exceptions import (
     DoubleBookingError,
     ExpiredLessonError,
     OverbookingError,
-    ReservationNotFoundError,
     UnauthorizedRoleError,
 )
 from backend.exceptions.lesson_exceptions import (
-    LessonNotFoundError,
     MaxDurationLessonError,
     MinDurationLessonError,
     OverLappingRoomLesson,
